@@ -1,1 +1,35 @@
-<p>color-detail works!</p>
+<main class="mx-auto flex max-w-md flex-col gap-5 p-5">
+  <h1 class="text-2xl font-bold">Scheda colore</h1>
+
+  <div class="flex h-32 items-end rounded-2xl p-4" [style.background]="color()">
+    <span class="rounded bg-white px-2 py-1 font-mono text-sm text-black">{{ color() }}</span>
+  </div>
+
+  @if (result.isLoading()) {
+    <p>Caricamento…</p>
+  } @else if (result.error()) {
+    <p>Non riesco a leggere questo colore.</p>
+  } @else if (result.hasValue()) {
+    @let data = result.value();
+    <p class="text-sm">
+      Colore di Wada più vicino: <b>{{ data.anchor.name }}</b>
+      (ΔE00 {{ data.distance.toFixed(1) }})
+    </p>
+
+    @for (combo of data.combinations; track combo.id) {
+      <section class="flex flex-col gap-1">
+        <div class="flex h-12 overflow-hidden rounded-lg">
+          @for (c of combo.colors; track c.name) {
+            <div class="flex-1" [style.background]="c.hex" [title]="c.name"></div>
+          }
+        </div>
+        <p class="text-xs">
+          <b>n. {{ combo.id }}</b>
+          @for (c of combo.colors; track c.name) {
+            · {{ c.name }}
+          }
+        </p>
+      </section>
+    }
+  }
+</main>

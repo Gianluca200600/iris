@@ -1,21 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ColorDetail } from './color-detail';
 
 describe('ColorDetail', () => {
-  let component: ColorDetail;
-  let fixture: ComponentFixture<ColorDetail>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ColorDetail],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ColorDetail);
-    component = fixture.componentInstance;
+  it('show closest Wada color', async () => {
+    const fixture = TestBed.createComponent(ColorDetail);
+    fixture.componentRef.setInput('hex', 'ff7a59');
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Grenadine Pink');
   });
 });
