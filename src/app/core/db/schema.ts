@@ -1,5 +1,5 @@
 export const DB_NAME = 'iris';
-export const DB_VERSION = 2;
+export const DB_VERSION = 4;
 
 const PALETTE = `
 CREATE TABLE IF NOT EXISTS palette (
@@ -12,8 +12,7 @@ CREATE TABLE IF NOT EXISTS palette (
   updated_at  INTEGER NOT NULL,
   deleted_at  INTEGER,
   version     INTEGER               -- NULL = never synced
-);
-`;
+);`;
 
 const PALETTE_COLOR = `
 CREATE TABLE IF NOT EXISTS palette_color (
@@ -22,8 +21,7 @@ CREATE TABLE IF NOT EXISTS palette_color (
   hex        TEXT NOT NULL,
   proportion REAL CHECK (proportion > 0 AND proportion <= 1),
   PRIMARY KEY (palette_id, position)
-);
-`;
+);`;
 
 const GARMENT = `
 CREATE TABLE IF NOT EXISTS garment (
@@ -40,8 +38,7 @@ CREATE TABLE IF NOT EXISTS garment (
   archived_at INTEGER,
   deleted_at  INTEGER,
   version     INTEGER               -- NULL = never synced
-);
-`;
+);`;
 
 const GARMENT_COLOR = `
 CREATE TABLE IF NOT EXISTS garment_color (
@@ -54,18 +51,21 @@ CREATE TABLE IF NOT EXISTS garment_color (
   weight     REAL NOT NULL CHECK (weight > 0 AND weight <= 1),
   source     TEXT NOT NULL CHECK (source IN ('auto','manual')),
   PRIMARY KEY (garment_id, position)
-);
-`;
+);`;
+
+// Photos are stored as JPEG data URLs, so they work on every platform and in backups
+const GARMENT_PHOTO = `
+CREATE TABLE IF NOT EXISTS garment_photo (
+  garment_id TEXT PRIMARY KEY REFERENCES garment(id) ON DELETE CASCADE,
+  data       TEXT NOT NULL
+);`;
+
+// JSON list of the merged and removed colors, needed to recompute the percentages
+const PHOTO_SHADES = 'ALTER TABLE garment_photo ADD COLUMN shades TEXT;';
 
 export const MIGRATIONS = [
-    
-    {
-        toVersion: 1,
-        statements: [PALETTE, PALETTE_COLOR]
-    },
-    {
-        toVersion: 2,
-        statements: [GARMENT, GARMENT_COLOR]
-    },
-    
+  { toVersion: 1, statements: [PALETTE, PALETTE_COLOR] },
+  { toVersion: 2, statements: [GARMENT, GARMENT_COLOR] },
+  { toVersion: 3, statements: [GARMENT_PHOTO] },
+  { toVersion: 4, statements: [PHOTO_SHADES] },
 ];

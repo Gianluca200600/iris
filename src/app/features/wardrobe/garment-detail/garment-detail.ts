@@ -3,12 +3,13 @@ import { Component, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Garment } from '../../../core/models/garment';
 import { WardrobeService } from '../../../core/services/wardrobe-service';
+import { ColorScore } from '../../../shared/color-score/color-score';
 import { HexCode } from '../../../shared/hex-code/hex-code';
 import { PageHeader } from '../../../shared/page-header/page-header';
 
 @Component({
   selector: 'app-garment-detail',
-  imports: [HexCode, PageHeader, RouterLink],
+  imports: [ColorScore, HexCode, PageHeader, RouterLink],
   templateUrl: './garment-detail.html',
 })
 export class GarmentDetail {
@@ -24,6 +25,10 @@ export class GarmentDetail {
     params: () => this.id(),
     loader: ({ params }) => this.wardrobe.get(params),
   });
+
+  hexesOf(garment: Garment): string[] {
+    return garment.colors.map((c) => c.hex);
+  }
 
   async toggleArchive(garment: Garment) {
     await this.run('Unable to update the garment.', async () => {

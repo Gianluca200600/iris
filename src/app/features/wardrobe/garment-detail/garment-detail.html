@@ -5,7 +5,11 @@
   @if (garment.error()) {
     <p>Unable to load this garment.</p>
   } @else if (garment.value(); as g) {
-    <div class="h-48 rounded-2xl border border-line" [style.background]="g.colors[0].hex"></div>
+    @if (g.photo) {
+      <img [src]="g.photo" [alt]="g.name" class="max-h-80 w-full rounded-2xl border border-line object-contain" />
+    } @else {
+      <div class="h-48 rounded-2xl border border-line" [style.background]="g.colors[0].hex"></div>
+    }
 
     <div>
       <h2 class="text-2xl font-bold">{{ g.name }}</h2>
@@ -28,6 +32,10 @@
         </li>
       }
     </ul>
+
+    @if (g.colors.length > 1) {
+      <app-color-score [colors]="hexesOf(g)" />
+    }
 
     <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
        [routerLink]="['/color', g.colors[0].hex.slice(1)]">See combinations</a>

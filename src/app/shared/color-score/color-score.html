@@ -1,0 +1,28 @@
+<section class="flex flex-col gap-2 rounded-xl border border-line bg-raised p-4">
+  <h2 class="text-sm font-semibold">Color score</h2>
+  @if (colors().length < 2) {
+    <p class="text-sm text-muted">Add a second color to get a score.</p>
+  } @else if (result.error()) {
+    <p class="text-sm text-muted">Unable to compute the score.</p>
+  } @else if (result.value(); as r) {
+    <p><span class="text-4xl font-bold">{{ r.score }}</span> <span class="text-muted">/ 100</span></p>
+    <p class="text-sm text-muted">
+      How close the {{ scored() }} main colors are to combination {{ r.combination }}
+      of Sanzo Wada. It is not a judgment of taste.
+    </p>
+    <div class="flex h-8 overflow-hidden rounded-lg border border-line">
+      @for (c of r.colors; track c.name) {
+        <span class="flex-1" [style.background]="c.hex" [title]="c.name"></span>
+      }
+    </div>
+    @if (showNames()) {
+      <p class="text-xs text-muted">
+        @for (c of r.colors; track c.name; let last = $last) {
+          {{ c.name }}{{ last ? '' : ' · ' }}
+        }
+      </p>
+    }
+  } @else {
+    <p class="text-sm text-muted">Computing…</p>
+  }
+</section>

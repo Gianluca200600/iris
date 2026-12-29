@@ -20,4 +20,18 @@ describe('GarmentEdit', () => {
       colors: [{ hex: '#FF7A59', weight: 1, source: 'manual' }],
     }));
   });
+
+  it('redistributes the weights when a color is removed', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: WardrobeService, useValue: {} }],
+    });
+    const edit = TestBed.createComponent(GarmentEdit).componentInstance;
+    edit.colors.set([
+      { hex: '#FF0000', weight: 0.6, source: 'auto' },
+      { hex: '#00FF00', weight: 0.2, source: 'auto' },
+      { hex: '#0000FF', weight: 0.2, source: 'auto' },
+    ]);
+    edit.removeColor(2);
+    expect(edit.colors().map((c) => c.weight)).toEqual([expect.closeTo(0.75), expect.closeTo(0.25)]);
+  });
 });

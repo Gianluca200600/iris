@@ -34,6 +34,65 @@
     </div>
 
     <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      @if (photo(); as src) {
+        <img [src]="src" alt="Photo of the garment"
+             class="max-h-64 w-full rounded-2xl border border-line object-contain" />
+      }
+      <div class="flex gap-2">
+        <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+                [disabled]="analyzing()" (click)="camera.click()">Take photo</button>
+        <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+                [disabled]="analyzing()" (click)="gallery.click()">Choose photo</button>
+      </div>
+      <input #camera type="file" accept="image/*" capture="environment" class="hidden" (change)="addPhoto(camera)" />
+      <input #gallery type="file" accept="image/*" class="hidden" (change)="addPhoto(gallery)" />
+      @if (photo()) {
+        <button type="button" class="h-11 text-sm font-semibold text-danger" (click)="removePhoto()">Remove photo</button>
+      }
+      @if (analyzing()) {
+        <p role="status" class="text-sm">Reading the photo…</p>
+      }
+    </div>
+
+    @if (colors().length) {
+      <h2 class="text-sm font-semibold">Colors</h2>
+      @if (photo()) {
+        <p class="text-sm text-muted">Tap a color to pick it again from the photo.</p>
+      }
+      <ul class="flex flex-col gap-2">
+        @for (c of colors(); track $index) {
+          <li class="flex items-center gap-3">
+            <button type="button" class="size-11 shrink-0 cursor-pointer rounded-lg border border-line disabled:cursor-default"
+                    [class.outline-2]="picking() === $index" [class.outline-primary]="picking() === $index"
+                    [style.background]="c.hex" [disabled]="!photo()"
+                    [attr.aria-label]="'Change color ' + c.hex" (click)="startPicking($index)"></button>
+            <app-hex-code [hex]="c.hex" />
+            @if (colors().length > 1) {
+              <button type="button" class="ml-auto h-11 rounded-lg px-2 text-sm font-semibold text-danger"
+                      [attr.aria-label]="'Remove color ' + c.hex" (click)="removeColor($index)">Remove</button>
+            }
+          </li>
+        }
+      </ul>
+      @if (notice()) {
+        <p role="status" class="text-sm">{{ notice() }}</p>
+      }
+      <div class="flex gap-2">
+        @if (photo()) {
+          <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold"
+                  (click)="startPicking('new')">Add color</button>
+        }
+        @if (history().length) {
+          <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold"
+                  (click)="undo()">Undo</button>
+        }
+      </div>
+      <app-color-score [colors]="hexes()" />
+      <button type="button" class="h-11 text-sm font-semibold underline" (click)="useWheel()">
+        Use the color wheel instead
+      </button>
+    } @else {
     <app-color-wheel class="mx-auto block w-[min(16rem,70vw,55dvh)]"
       [(hue)]="hue" [(saturation)]="saturation" [(value)]="value" />
 
@@ -47,6 +106,7 @@
       <span class="size-12 rounded-lg border border-line" [style.background]="hex()"></span>
       <app-hex-code [hex]="hex()" />
     </div>
+    }
 
     </div>
 
@@ -55,7 +115,18 @@
     }
 
     <button class="col-span-full h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
-            [disabled]="busy() || !name().trim()">Save garment</button>
+            [disabled]="busy() || analyzing() || !name().trim()">Save garment</button>
   </form>
 </main>
 </div>
+
+<!-- Full screen, so that the page underneath does not move while picking -->
+@if (picking() !== null && photo(); as src) {
+  <div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-surface p-4"
+       role="dialog" aria-modal="true" aria-label="Pick a color">
+    <p class="text-sm">Drag on the photo and release to choose the color.</p>
+    <app-eyedropper [src]="src" (picked)="pick($event)" />
+    <button type="button" class="h-11 w-full max-w-md rounded-lg border border-control text-sm font-semibold"
+            (click)="picking.set(null)">Cancel</button>
+  </div>
+}

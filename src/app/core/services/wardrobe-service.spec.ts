@@ -36,6 +36,12 @@ describe('WardrobeService', () => {
     expect(database.transaction).not.toHaveBeenCalled();
   });
 
+  it('saves the photo with the garment', async () => {
+    await wardrobe.create({ ...draft, photo: 'data:image/jpeg;base64,AA' });
+    const [[statements]] = database.transaction.mock.calls;
+    expect(statements.at(-1).statement).toContain('INSERT INTO garment_photo');
+  });
+
   it('groups the colors of each garment', async () => {
     const row = { id: '1', name: 'Shirt', category: 'top', material: null, archived_at: null, weight: 0.5, source: 'auto' };
     database.query.mockResolvedValue([{ ...row, hex: '#FFFFFF' }, { ...row, hex: '#000000' }]);

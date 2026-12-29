@@ -14,6 +14,7 @@ export interface Backup {
   palette_color: Row[];
   garment: Row[];
   garment_color: Row[];
+  garment_photo?: Row[]; // missing in older backups
 }
 
 // Only these columns are exported and imported
@@ -22,6 +23,7 @@ const TABLES = {
   garment: ['id', 'name', 'category', 'material', 'created_at', 'updated_at', 'archived_at'],
   palette_color: ['palette_id', 'position', 'hex', 'proportion'],
   garment_color: ['garment_id', 'position', 'hex', 'weight', 'source'],
+  garment_photo: ['garment_id', 'data', 'shades'],
 };
 
 const GROUPS = [
@@ -44,6 +46,10 @@ export class BackupService {
          WHERE ${key} IN (SELECT id FROM ${parent} WHERE deleted_at IS NULL)`,
       );
     }
+    data['garment_photo'] = await this.database.query<Row>(
+      `SELECT ${TABLES.garment_photo.join(', ')} FROM garment_photo
+       WHERE garment_id IN (SELECT id FROM garment WHERE deleted_at IS NULL)`,
+    );
     return { app: 'iris', format: 1, ...data } as Backup;
   }
 
@@ -83,6 +89,9 @@ export class BackupService {
 
         // A deleted item is replaced by the one in the backup
         if (known) {
+          if (parent === 'garment') {
+            statements.push({ statement: 'DELETE FROM garment_photo WHERE garment_id = ?', values: [id] });
+          }
           statements.push(
             { statement: `DELETE FROM ${child} WHERE ${key} = ?`, values: [id] },
             { statement: `DELETE FROM ${parent} WHERE id = ?`, values: [id] },
@@ -93,6 +102,9 @@ export class BackupService {
           const extra = child === 'garment_color' ? this.lab(color['hex'] as string) : {};
           statements.push(this.insert(child, color, extra));
         }
+        const photo = parent === 'garment'
+          && backup.garment_photo?.find((p) => p['garment_id'] === id);
+        if (photo) statements.push(this.insert('garment_photo', photo));
         added++;
       }
     }
@@ -102,7 +114,7 @@ export class BackupService {
 
   async deleteAll(): Promise<void> {
     await this.database.transaction(
-      ['garment_color', 'garment', 'palette_color', 'palette']
+      ['garment_photo', 'garment_color', 'garment', 'palette_color', 'palette']
         .map((table) => ({ statement: `DELETE FROM ${table}`, values: [] })),
     );
   }
@@ -116,15 +128,31 @@ export class BackupService {
     } catch {
       throw invalid;
     }
-    const tables = Object.keys(TABLES) as (keyof typeof TABLES)[];
+    const tables = ['palette', 'palette_color', 'garment', 'garment_color'] as const;
     const valid = data?.app === 'iris' && data.format === 1
       && tables.every((t) => Array.isArray(data[t]))
       && [...data.palette, ...data.garment].every(
         (row) => typeof row?.['id'] === 'string' && typeof row['name'] === 'string')
       && [...data.palette_color, ...data.garment_color].every(
-        (row) => /^#[0-9a-f]{6}$/i.test(String(row?.['hex'])));
+        (row) => /^#[0-9a-f]{6}$/i.test(String(row?.['hex'])))
+      && (data.garment_photo === undefined || (Array.isArray(data.garment_photo)
+        && data.garment_photo.every(
+          (row) => String(row?.['data']).startsWith('data:image/jpeg;base64,')
+            && this.validShades(row['shades']))));
     if (!valid) throw invalid;
     return data;
+  }
+
+  private validShades(value: unknown): boolean {
+    if (value === null || value === undefined) return true;
+    try {
+      const shades: unknown = JSON.parse(String(value));
+      const hex = /^#[0-9a-f]{6}$/i;
+      return Array.isArray(shades) && shades.every(
+        (s) => hex.test(String(s?.hex)) && (s.of === null || hex.test(String(s.of))));
+    } catch {
+      return false;
+    }
   }
 
   private insert(table: keyof typeof TABLES, row: Row, extra: Row = {}): Statement {

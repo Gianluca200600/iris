@@ -1,0 +1,16 @@
+<div class="relative mx-auto w-fit">
+  <!-- touch-none: dragging picks a color instead of scrolling the page -->
+  <canvas #photo class="block max-h-[65dvh] max-w-full touch-none cursor-crosshair rounded-2xl border border-line"
+          tabindex="0" role="application"
+          aria-label="Pick a color from the photo. Use the arrow keys to move and Enter to choose."
+          (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()"
+          (pointercancel)="cancel()" (touchend)="$event.preventDefault()" (keydown)="key($event)"></canvas>
+
+  <div class="pointer-events-none absolute z-10 flex -translate-x-1/2 flex-col items-center gap-1"
+       [class.hidden]="!lens()" [class]="lens()?.below ? 'translate-y-12' : '-translate-y-[calc(100%+3rem)]'"
+       [style.left]="'clamp(2.5rem, ' + lens()?.left + '%, calc(100% - 2.5rem))'" [style.top.%]="lens()?.top">
+    <canvas #loupe width="120" height="120" class="size-30 rounded-full border-4 shadow-lg"
+            [style.border-color]="color()"></canvas>
+    <span class="rounded bg-raised px-2 font-mono text-sm text-ink">{{ color() }}</span>
+  </div>
+</div>

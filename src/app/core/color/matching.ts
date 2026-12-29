@@ -14,22 +14,26 @@ export interface Match<T> {
   score: number; // mean of the slot scores, in [0, 1]
 }
 
-export function similarity(distance: number): number {
-  return Math.exp(-((distance / TAU) ** 2));
+export function similarity(distance: number, tau = TAU): number {
+  return Math.exp(-((distance / tau) ** 2));
 }
 
 // Best assignment of distinct candidates to the target colors
-export function match<T>(targets: Lab[], candidates: Candidate<T>[]): Match<T> {
+export function match<T>(
+  targets: Lab[],
+  candidates: Candidate<T>[],
+  { tau = TAU, maxDistance = MAX_DISTANCE } = {},
+): Match<T> {
   const n = targets.length;
 
   // The best n candidates of each color are enough to find an optimal assignment
   const options = targets.map((target) =>
     candidates
       .map((candidate) => ({ candidate, distance: deltaE00(target, candidate.lab) }))
-      .filter((o) => o.distance <= MAX_DISTANCE)
+      .filter((o) => o.distance <= maxDistance)
       .sort((x, y) => x.distance - y.distance)
       .slice(0, n)
-      .map((o) => ({ candidate: o.candidate, score: similarity(o.distance) })),
+      .map((o) => ({ candidate: o.candidate, score: similarity(o.distance, tau) })),
   );
 
   let best: { slots: (T | null)[]; total: number } = { slots: targets.map(() => null), total: 0 };

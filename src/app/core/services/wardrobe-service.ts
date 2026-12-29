@@ -12,11 +12,16 @@ interface Row {
   hex: string;
   weight: number;
   source: GarmentColor['source'];
+  photo?: string | null;
+  shades?: string | null;
 }
 
 const SELECT = `SELECT g.id, g.name, g.category, g.material, g.archived_at,
-         c.hex, c.weight, c.source
+         c.hex, c.weight, c.source,
+         CASE WHEN c.position = 0 THEN p.data END AS photo,
+         CASE WHEN c.position = 0 THEN p.shades END AS shades
   FROM garment g JOIN garment_color c ON c.garment_id = g.id
+  LEFT JOIN garment_photo p ON p.garment_id = g.id
   WHERE g.deleted_at IS NULL`;
 
 @Injectable({ providedIn: 'root' })
@@ -51,6 +56,7 @@ export class WardrobeService {
         values: [id, draft.name, draft.category, draft.material, now, now],
       },
       ...this.insertColors(id, draft.colors),
+      ...this.savePhoto(id, draft),
     ]);
     return id;
   }
@@ -65,6 +71,7 @@ export class WardrobeService {
       // Colors are replaced as a whole
       { statement: 'DELETE FROM garment_color WHERE garment_id = ?', values: [id] },
       ...this.insertColors(id, draft.colors),
+      ...this.savePhoto(id, draft),
     ]);
   }
 
@@ -90,6 +97,17 @@ export class WardrobeService {
     ]);
   }
 
+  // undefined keeps the saved photo, null removes it
+  private savePhoto(id: string, { photo, shades }: GarmentDraft): Statement[] {
+    if (photo === undefined) return [];
+    const remove = { statement: 'DELETE FROM garment_photo WHERE garment_id = ?', values: [id] };
+    if (!photo) return [remove];
+    return [remove, {
+      statement: 'INSERT INTO garment_photo (garment_id, data, shades) VALUES (?, ?, ?)',
+      values: [id, photo, shades?.length ? JSON.stringify(shades) : null],
+    }];
+  }
+
   private insertColors(id: string, colors: GarmentColor[]): Statement[] {
     if (colors.length === 0) throw new Error('A garment needs at least one color');
     return colors.map(({ hex, weight, source }, position) => {
@@ -106,11 +124,13 @@ export class WardrobeService {
   // One row per color becomes one object per garment
   private group(rows: Row[]): Garment[] {
     const garments = new Map<string, Garment>();
-    for (const { id, name, category, material, archived_at, hex, weight, source } of rows) {
+    for (const { id, name, category, material, archived_at, hex, weight, source, photo, shades } of rows) {
       const garment = garments.get(id) ?? {
         id, name, category, material, archived: archived_at !== null, colors: [],
       };
       garment.colors.push({ hex, weight, source });
+      if (photo) garment.photo = photo;
+      if (shades) garment.shades = JSON.parse(shades);
       garments.set(id, garment);
     }
     return [...garments.values()];
