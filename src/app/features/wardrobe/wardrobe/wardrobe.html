@@ -1,1 +1,24 @@
 <app-page-header heading="My wardrobe" />
+
+<main class="mx-auto flex w-full max-w-md flex-col gap-5 p-5 md:max-w-3xl lg:max-w-5xl">
+  <a class="rounded-xl bg-neutral-900 p-4 text-center font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900"
+     routerLink="/wardrobe/new">Add garment</a>
+
+  @if (garments.error()) {
+    <p>Unable to load your wardrobe.</p>
+  } @else if (garments.hasValue()) {
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (g of garments.value(); track g.id) {
+        <a class="flex flex-col gap-1" [routerLink]="['/wardrobe', g.id]">
+          <span class="aspect-square rounded-lg border dark:border-neutral-700" [style.background]="g.colors[0].hex"></span>
+          <span class="truncate text-sm font-semibold">{{ g.name }}</span>
+          <span class="text-xs capitalize text-neutral-600 dark:text-neutral-400">{{ g.category }}</span>
+        </a>
+      } @empty {
+        <p class="col-span-full">No garments yet.</p>
+      }
+    </div>
+  }
+
+  <a class="py-3 text-center text-sm font-semibold underline" routerLink="/wardrobe/archive">Archive</a>
+</main>

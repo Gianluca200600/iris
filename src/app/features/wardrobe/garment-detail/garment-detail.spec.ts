@@ -1,21 +1,21 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WardrobeService } from '../../../core/services/wardrobe-service';
 import { GarmentDetail } from './garment-detail';
 
 describe('GarmentDetail', () => {
-  let component: GarmentDetail;
-  let fixture: ComponentFixture<GarmentDetail>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [GarmentDetail],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(GarmentDetail);
-    component = fixture.componentInstance;
+  it('shows the garment and its color', async () => {
+    const garment = {
+      id: '1', name: 'Linen shirt', category: 'top', material: 'linen', archived: false,
+      colors: [{ hex: '#FF7A59', weight: 1, source: 'manual' }],
+    };
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: WardrobeService, useValue: { get: async () => garment } }],
+    });
+    const fixture = TestBed.createComponent(GarmentDetail);
+    fixture.componentRef.setInput('id', '1');
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Linen shirt');
+    expect(fixture.nativeElement.textContent).toContain('#FF7A59');
   });
 });

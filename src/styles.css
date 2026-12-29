@@ -1,3 +1,18 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-router-outlet + * { display: block; }
+/* The dark variant follows the .dark class set by ThemeService */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Native controls (select, range, input) */
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+/* Routed pages must be blocks, otherwise the sticky header scrolls away */
+router-outlet + * {
+  display: block;
+}

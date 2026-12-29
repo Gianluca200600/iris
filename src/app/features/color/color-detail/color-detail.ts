@@ -2,16 +2,19 @@ import { Component, computed, inject, input, resource, signal } from '@angular/c
 import { goldenPalette, readableOn } from '../../../core/color/golden';
 import { PaletteService } from '../../../core/services/palette-service';
 import { WadaService } from '../../../core/services/wada-service';
+
 import { PageHeader } from '../../../shared/page-header/page-header';
+
 import { HexCode } from '../../../shared/hex-code/hex-code';
+
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-color-detail',
-  imports: [PageHeader, HexCode],
+  imports: [HexCode, PageHeader, RouterLink],
   templateUrl: './color-detail.html',
 })
 export class ColorDetail {
-
   private wada = inject(WadaService);
   private palettes = inject(PaletteService);
 
@@ -19,7 +22,6 @@ export class ColorDetail {
   readonly saved = signal<number[]>([]);
 
   async save(id: number, colors: { hex: string }[]) {
-
     // Mark first, so that a double tap does not save twice
     this.saved.update((ids) => [...ids, id]);
     try {
@@ -28,7 +30,6 @@ export class ColorDetail {
       this.saved.update((ids) => ids.filter((x) => x !== id));
       console.error(error);
     }
-
   }
 
   // From the `color/:hex` route, without the leading #
@@ -43,7 +44,6 @@ export class ColorDetail {
   protected readonly readableOn = readableOn;
 
   readonly result = resource({
-
     params: () => this.color(),
     loader: async ({ params }) => {
       const [{ color, distance }] = await this.wada.nearest(params, 1);
@@ -55,7 +55,5 @@ export class ColorDetail {
       );
       return { anchor: color, distance, combinations };
     },
-
   });
-  
 }

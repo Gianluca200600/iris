@@ -48,6 +48,12 @@ export const routes: Routes = [
   },
   
   {
+    path: 'wardrobe/new', // must come before 'wardrobe/:id'
+    loadComponent: () =>
+      import('./features/wardrobe/garment-edit/garment-edit').then((m) => m.GarmentEdit),
+  },
+  
+  {
     path: 'wardrobe/:id',
     loadComponent: () =>
       import('./features/wardrobe/garment-detail/garment-detail').then((m) => m.GarmentDetail),

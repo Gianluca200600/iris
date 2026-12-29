@@ -1,21 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WardrobeService } from '../../../core/services/wardrobe-service';
 import { MatchWardrobe } from './match-wardrobe';
 
 describe('MatchWardrobe', () => {
-  let component: MatchWardrobe;
-  let fixture: ComponentFixture<MatchWardrobe>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [MatchWardrobe],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(MatchWardrobe);
-    component = fixture.componentInstance;
+  it('says when the wardrobe is empty', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: WardrobeService, useValue: { list: async () => [] } }],
+    });
+    const fixture = TestBed.createComponent(MatchWardrobe);
+    fixture.componentRef.setInput('hex', 'ff7a59');
     await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Your wardrobe is empty.');
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  
 });

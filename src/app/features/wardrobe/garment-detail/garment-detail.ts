@@ -1,11 +1,37 @@
-import { Component } from '@angular/core';
-
+import { Component, inject, input, resource, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Garment } from '../../../core/models/garment';
+import { WardrobeService } from '../../../core/services/wardrobe-service';
+import { HexCode } from '../../../shared/hex-code/hex-code';
 import { PageHeader } from '../../../shared/page-header/page-header';
 
 @Component({
-  imports: [PageHeader],
   selector: 'app-garment-detail',
-  styleUrl: './garment-detail.css',
+  imports: [HexCode, PageHeader, RouterLink],
   templateUrl: './garment-detail.html',
 })
-export class GarmentDetail {}
+export class GarmentDetail {
+  private wardrobe = inject(WardrobeService);
+  private router = inject(Router);
+
+  // From the `wardrobe/:id` route
+  readonly id = input.required<string>();
+  readonly confirming = signal(false);
+
+  readonly garment = resource({
+    params: () => this.id(),
+    loader: ({ params }) => this.wardrobe.get(params),
+  });
+
+  async toggleArchive(garment: Garment) {
+    await (garment.archived
+      ? this.wardrobe.restore(garment.id)
+      : this.wardrobe.archive(garment.id));
+    this.garment.reload();
+  }
+
+  async remove() {
+    await this.wardrobe.remove(this.id());
+    await this.router.navigateByUrl('/wardrobe');
+  }
+}

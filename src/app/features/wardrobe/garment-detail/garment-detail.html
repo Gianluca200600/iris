@@ -1,1 +1,55 @@
 <app-page-header heading="Garment" />
+
+<main class="mx-auto flex w-full max-w-md flex-col md:max-w-2xl gap-4 p-5">
+  @if (garment.error()) {
+    <p>Unable to load this garment.</p>
+  } @else if (garment.value(); as g) {
+    <div class="h-48 rounded-2xl border dark:border-neutral-700" [style.background]="g.colors[0].hex"></div>
+
+    <div>
+      <h2 class="text-2xl font-bold">{{ g.name }}</h2>
+      <p class="text-sm capitalize text-neutral-600 dark:text-neutral-400">
+        {{ g.category }}
+        @if (g.material) {
+          · {{ g.material }}
+        }
+        @if (g.archived) {
+          · archived
+        }
+      </p>
+    </div>
+
+    <ul class="flex flex-wrap gap-3">
+      @for (c of g.colors; track $index) {
+        <li class="flex items-center gap-2">
+          <span class="size-6 rounded border dark:border-neutral-700" [style.background]="c.hex"></span>
+          <app-hex-code [hex]="c.hex" />
+        </li>
+      }
+    </ul>
+
+    <a class="rounded-xl bg-neutral-900 p-4 text-center font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900"
+       [routerLink]="['/color', g.colors[0].hex.slice(1)]">See combinations</a>
+
+    <div class="flex gap-2">
+      <a class="flex h-11 flex-1 items-center justify-center rounded-lg border font-semibold dark:border-neutral-700"
+         [routerLink]="['/wardrobe', g.id, 'edit']">Edit</a>
+      <button type="button" class="h-11 flex-1 rounded-lg border font-semibold dark:border-neutral-700"
+              (click)="toggleArchive(g)">{{ g.archived ? 'Restore' : 'Archive' }}</button>
+    </div>
+
+    @if (confirming()) {
+      <div class="flex gap-2">
+        <button type="button" class="h-11 flex-1 rounded-lg border font-semibold dark:border-neutral-700"
+                (click)="confirming.set(false)">Cancel</button>
+        <button type="button" class="h-11 flex-1 rounded-lg bg-red-700 font-semibold text-white"
+                (click)="remove()">Delete</button>
+      </div>
+    } @else {
+      <button type="button" class="h-11 rounded-lg font-semibold text-red-700 dark:text-red-400"
+              (click)="confirming.set(true)">Delete garment</button>
+    }
+  } @else if (!garment.isLoading()) {
+    <p>Garment not found.</p>
+  }
+</main>

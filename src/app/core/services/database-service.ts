@@ -4,7 +4,6 @@ import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { defineCustomElements } from 'jeep-sqlite/loader';
 import { DB_NAME, DB_VERSION, MIGRATIONS } from '../db/schema';
-import { threadId } from 'worker_threads';
 
 export interface Statement {
     statement: string;

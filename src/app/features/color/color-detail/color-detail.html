@@ -1,16 +1,20 @@
 <app-page-header heading="Color details" />
 
-<main class="mx-auto flex max-w-md flex-col gap-5 p-5">
+<main class="mx-auto grid w-full max-w-md items-start gap-5 p-5 md:max-w-5xl md:grid-cols-2">
+  <div class="flex min-w-0 flex-col gap-5">
   <div class="flex h-32 items-end rounded-2xl p-4" [style.background]="color()">
-    <app-hex-code class="rounded-lg bg-white text-black" [hex]="color()" />
+    <app-hex-code class="rounded-lg bg-white text-black dark:bg-neutral-900 dark:text-neutral-100" [hex]="color()" />
   </div>
+
+  <a class="rounded-xl bg-neutral-900 p-4 text-center font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900"
+     [routerLink]="['/match', color().slice(1)]">Match my wardrobe</a>
 
   @if (golden().length) {
     @let p = golden();
     <section class="flex flex-col gap-3">
       <div>
         <h2 class="text-lg font-bold">Golden ratio</h2>
-        <p class="text-sm text-neutral-600">
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">
           A suggestion, not a rule: adjust the proportions to your project.
         </p>
       </div>
@@ -35,7 +39,7 @@
       <ul class="grid grid-cols-2 gap-2">
         @for (c of p; track c.role) {
           <li class="flex items-center gap-2">
-            <span class="size-6 rounded border" [style.background]="c.hex" [title]="c.role"></span>
+            <span class="size-6 rounded border dark:border-neutral-700" [style.background]="c.hex" [title]="c.role"></span>
             <app-hex-code [hex]="c.hex" />
           </li>
         }
@@ -43,6 +47,9 @@
     </section>
   }
 
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-5">
   @if (result.isLoading()) {
     <p>Loading…</p>
   } @else if (result.error()) {
@@ -67,11 +74,12 @@
             · {{ c.name }}
           }
         </p>
-        <button type="button" class="self-end rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+        <button type="button" class="self-end rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50 dark:border-neutral-700"
           [disabled]="saved().includes(combo.id)" (click)="save(combo.id, combo.colors)">
           {{ saved().includes(combo.id) ? 'Saved' : 'Save palette' }}
         </button>
       </section>
     }
   }
+  </div>
 </main>

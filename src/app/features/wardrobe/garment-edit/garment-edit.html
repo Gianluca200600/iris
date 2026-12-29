@@ -1,1 +1,59 @@
-<app-page-header heading="Edit garment" />
+<app-page-header [heading]="id() ? 'Edit garment' : 'New garment'" />
+
+<main class="mx-auto w-full max-w-md p-5 landscape:max-w-4xl">
+  <form class="grid items-start gap-4 landscape:grid-cols-2" (submit)="save($event)">
+    <div class="flex flex-col gap-4">
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Name
+      <input class="h-11 rounded-lg border px-3 font-normal dark:border-neutral-700" maxlength="60" required
+             [value]="name()" (input)="name.set($any($event.target).value)" />
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Category
+      <select class="h-11 rounded-lg border px-2 font-normal dark:border-neutral-700"
+              (change)="category.set($any($event.target).value)">
+        @for (c of categories; track c) {
+          <option [value]="c" [selected]="c === category()">{{ c | titlecase }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Material
+      <select class="h-11 rounded-lg border px-2 font-normal dark:border-neutral-700"
+              (change)="material.set($any($event.target).value || null)">
+        <option value="" [selected]="!material()">Not specified</option>
+        @for (m of materials; track m) {
+          <option [value]="m" [selected]="m === material()">{{ m | titlecase }}</option>
+        }
+      </select>
+    </label>
+
+    </div>
+
+    <div class="flex flex-col gap-4">
+    <app-color-wheel class="mx-auto block w-[min(16rem,70vw,55dvh)]"
+      [(hue)]="hue" [(saturation)]="saturation" [(value)]="value" />
+
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Brightness
+      <input type="range" min="0" max="1" step="0.01" class="h-11"
+             [value]="value()" (input)="value.set(+$any($event.target).value)" />
+    </label>
+
+    <div class="flex items-center gap-3">
+      <span class="size-12 rounded-lg border dark:border-neutral-700" [style.background]="hex()"></span>
+      <app-hex-code [hex]="hex()" />
+    </div>
+
+    </div>
+
+    @if (failed()) {
+      <p class="col-span-full text-sm text-red-700 dark:text-red-400">Unable to save the garment.</p>
+    }
+
+    <button class="col-span-full h-12 rounded-xl bg-neutral-900 font-semibold text-white disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900"
+            [disabled]="busy() || !name().trim()">Save garment</button>
+  </form>
+</main>

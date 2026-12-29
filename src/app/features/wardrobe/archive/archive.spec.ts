@@ -1,21 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WardrobeService } from '../../../core/services/wardrobe-service';
 import { Archive } from './archive';
 
 describe('Archive', () => {
-  let component: Archive;
-  let fixture: ComponentFixture<Archive>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Archive],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Archive);
-    component = fixture.componentInstance;
+  it('shows a message when empty', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: WardrobeService, useValue: { list: async () => [] } }],
+    });
+    const fixture = TestBed.createComponent(Archive);
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('The archive is empty.');
   });
 });

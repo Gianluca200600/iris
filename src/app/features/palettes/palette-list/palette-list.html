@@ -1,18 +1,18 @@
 <app-page-header heading="Palettes" />
 
-<main class="mx-auto flex max-w-md flex-col gap-5 p-5">
+<main class="mx-auto grid w-full max-w-md content-start gap-3 p-5 md:max-w-3xl md:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
   @if (palettes.error()) {
     <p>Unable to load your palettes.</p>
   } @else if (palettes.hasValue()) {
     @for (palette of palettes.value(); track palette.id) {
-      <section class="flex flex-col gap-1">
+      <a class="flex flex-col gap-1" [routerLink]="['/palettes', palette.id]">
         <div class="flex h-12 overflow-hidden rounded-lg">
           @for (hex of palette.colors; track $index) {
             <div class="flex-1" [style.background]="hex"></div>
           }
         </div>
         <p class="text-sm font-semibold">{{ palette.name }}</p>
-      </section>
+      </a>
     } @empty {
       <p>No palettes yet.</p>
     }

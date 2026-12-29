@@ -1,1 +1,16 @@
 <app-page-header heading="Archive" />
+
+<main class="mx-auto grid w-full max-w-md content-start gap-3 p-5 md:max-w-3xl md:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
+  @if (garments.error()) {
+    <p>Unable to load the archive.</p>
+  } @else if (garments.hasValue()) {
+    @for (g of garments.value(); track g.id) {
+      <a class="flex items-center gap-3" [routerLink]="['/wardrobe', g.id]">
+        <span class="size-12 rounded-lg border dark:border-neutral-700" [style.background]="g.colors[0].hex"></span>
+        <span class="font-semibold">{{ g.name }}</span>
+      </a>
+    } @empty {
+      <p>The archive is empty.</p>
+    }
+  }
+</main>
