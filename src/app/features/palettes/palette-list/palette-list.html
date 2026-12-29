@@ -1,1 +1,20 @@
-<p>palette-list works!</p>
+<app-page-header heading="Palettes" />
+
+<main class="mx-auto flex max-w-md flex-col gap-5 p-5">
+  @if (palettes.error()) {
+    <p>Unable to load your palettes.</p>
+  } @else if (palettes.hasValue()) {
+    @for (palette of palettes.value(); track palette.id) {
+      <section class="flex flex-col gap-1">
+        <div class="flex h-12 overflow-hidden rounded-lg">
+          @for (hex of palette.colors; track $index) {
+            <div class="flex-1" [style.background]="hex"></div>
+          }
+        </div>
+        <p class="text-sm font-semibold">{{ palette.name }}</p>
+      </section>
+    } @empty {
+      <p>No palettes yet.</p>
+    }
+  }
+</main>

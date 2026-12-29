@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 
+import { PageHeader } from '../../../shared/page-header/page-header';
+
 @Component({
-  imports: [],
+  imports: [PageHeader],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',

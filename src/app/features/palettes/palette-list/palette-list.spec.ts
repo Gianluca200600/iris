@@ -1,21 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { PaletteService } from '../../../core/services/palette-service';
 import { PaletteList } from './palette-list';
 
 describe('PaletteList', () => {
-  let component: PaletteList;
-  let fixture: ComponentFixture<PaletteList>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [PaletteList],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(PaletteList);
-    component = fixture.componentInstance;
+  it('shows the saved palettes', async () => {
+    const palettes = [{ id: '1', name: 'Wada 6', colors: ['#f48067', '#051230'] }];
+    TestBed.configureTestingModule({
+      providers: [{ provide: PaletteService, useValue: { list: async () => palettes } }],
+    });
+    const fixture = TestBed.createComponent(PaletteList);
     await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Wada 6');
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  
 });

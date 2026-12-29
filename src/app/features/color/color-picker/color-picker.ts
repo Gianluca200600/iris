@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { hsvToHex } from '../../../core/color/hsv';
 import { ColorWheel } from '../../../shared/color-wheel/color-wheel';
 import { ColorService } from '../../../core/services/color-service';
+import { PageHeader } from '../../../shared/page-header/page-header';
+import { HexCode } from '../../../shared/hex-code/hex-code';
 
 @Component({
   selector: 'app-color-picker',
-  imports: [ColorWheel, RouterLink],
+  imports: [ColorWheel, RouterLink, PageHeader, HexCode],
   templateUrl: './color-picker.html',
 })
 export class ColorPicker {

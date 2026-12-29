@@ -1,9 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, inject, resource } from '@angular/core';
+import { PaletteService } from '../../../core/services/palette-service';
+import { PageHeader } from '../../../shared/page-header/page-header';
 
 @Component({
-  imports: [],
   selector: 'app-palette-list',
-  styleUrl: './palette-list.css',
+  imports: [PageHeader],
   templateUrl: './palette-list.html',
 })
-export class PaletteList {}
+export class PaletteList {
+
+  private service = inject(PaletteService);
+  readonly palettes = resource({ loader: () => this.service.list() });
+
+}
