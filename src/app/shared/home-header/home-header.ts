@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { SettingsService } from '../../core/services/settings-service';
 
 @Component({
   selector: 'app-home-header',
@@ -10,7 +11,7 @@ export class HomeHeader {
   private router = inject(Router);
 
   // Will come from the account once login is available
-  readonly userName = signal<string | null>(null);
+  readonly userName = inject(SettingsService).userName;
   readonly greeting = computed(() => (this.userName() ? `Hello, ${this.userName()}` : 'Hello!'));
 
   openSettings() {

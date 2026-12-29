@@ -1,1 +1,102 @@
 <app-page-header heading="Settings" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-6 p-5 md:max-w-2xl">
+  <section class="flex flex-col gap-3">
+    <h2 class="text-lg font-bold">Profile</h2>
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Your name
+      <input class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" maxlength="30"
+             [value]="settings.userName()"
+             (change)="settings.set('userName', $any($event.target).value.trim())" />
+    </label>
+    <p class="text-sm text-muted">Accounts and sync are not available yet.</p>
+  </section>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class="mb-2 text-lg font-bold">Theme</legend>
+    <div class="flex gap-2">
+      @for (t of themes; track t.value) {
+        <label class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-control text-sm font-semibold">
+          <input type="radio" name="theme" class="accent-primary" [checked]="settings.themeMode() === t.value"
+                 (change)="settings.set('theme', t.value)" />
+          {{ t.label }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class="mb-2 text-lg font-bold">Color format</legend>
+    <div class="flex gap-2">
+      @for (f of formats; track f.value) {
+        <label class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-control text-sm font-semibold">
+          <input type="radio" name="format" class="accent-primary" [checked]="settings.colorFormat() === f.value"
+                 (change)="settings.set('colorFormat', f.value)" />
+          {{ f.label }}
+        </label>
+      }
+    </div>
+    <label class="flex min-h-11 items-center justify-between gap-3 text-sm font-semibold">
+      Show color names
+      <input type="checkbox" class="size-5 accent-primary" [checked]="settings.showColorNames()"
+             (change)="settings.set('showColorNames', $any($event.target).checked)" />
+    </label>
+  </fieldset>
+
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-bold">Your data</h2>
+    <button type="button" class="h-11 rounded-lg border border-control font-semibold disabled:opacity-50"
+            [disabled]="busy()" (click)="exportData()">Export data</button>
+    <button type="button" class="h-11 rounded-lg border border-control font-semibold disabled:opacity-50"
+            [disabled]="busy()" (click)="file.click()">Import data</button>
+    <input #file type="file" accept=".json,application/json" class="hidden" (change)="importData(file)" />
+
+    @if (confirming()) {
+      <p class="text-sm">This removes all garments and palettes. It cannot be undone.</p>
+      <div class="flex gap-2">
+        <button type="button" class="h-11 flex-1 rounded-lg border border-control font-semibold"
+                (click)="confirming.set(false)">Cancel</button>
+        <button type="button" class="h-11 flex-1 rounded-lg bg-danger font-semibold text-on-danger disabled:opacity-50"
+                [disabled]="busy()" (click)="deleteData()">Delete</button>
+      </div>
+    } @else {
+      <button type="button" class="h-11 rounded-lg font-semibold text-danger"
+              (click)="confirming.set(true)">Delete all data</button>
+    }
+
+    @if (message()) {
+      <p role="status" class="text-sm">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+    }
+  </section>
+
+  <section class="flex flex-col gap-2 text-sm">
+    <h2 class="text-lg font-bold">About</h2>
+    <p>Iris, version {{ version }}</p>
+    <p class="text-muted">Your data is stored on this device.</p>
+    <details>
+      <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Credits and licenses</summary>
+      <div class="flex flex-col gap-2 text-muted">
+        <p>Color combinations from Sanzo Wada's "A Dictionary of Color Combinations",
+          through the dataset dictionary-of-colour-combinations.</p>
+        <p>The MIT License (MIT). Copyright (c) 2020 Matt DesLauriers</p>
+        <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+          and associated documentation files (the "Software"), to deal in the Software without restriction,
+          including without limitation the rights to use, copy, modify, merge, publish, distribute,
+          sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+          furnished to do so, subject to the following conditions:</p>
+        <p>The above copyright notice and this permission notice shall be included in all copies or
+          substantial portions of the Software.</p>
+        <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+          BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+          NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+          DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+          OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+      </div>
+    </details>
+  </section>
+</main>
+</div>

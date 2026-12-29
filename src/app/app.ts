@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { ThemeService } from './core/services/theme-service';
 import { BottomNav } from './shared/bottom-nav/bottom-nav';
 import { BackButtonService } from './core/services/back-button-service';
+import { SettingsService } from './core/services/settings-service';
 
 @Component({
   selector: 'app-root',
@@ -11,7 +12,7 @@ import { BackButtonService } from './core/services/back-button-service';
 })
 export class App {
 
-  protected theme = inject(ThemeService);
+  protected settings = inject(SettingsService);
   protected backButton = inject(BackButtonService);
 
 }

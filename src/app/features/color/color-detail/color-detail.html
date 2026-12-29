@@ -58,7 +58,12 @@
   } @else if (result.hasValue()) {
     @let data = result.value();
     <p class="text-sm">
-      Closest Wada color: <b>{{ data.anchor.name }}</b>
+      Closest Wada color:
+      @if (showNames()) {
+        <b>{{ data.anchor.name }}</b>
+      } @else {
+        <span class="inline-block size-4 rounded align-middle" [style.background]="data.anchor.hex"></span>
+      }
       (ΔE00 {{ data.distance.toFixed(1) }})
     </p>
 
@@ -75,8 +80,10 @@
         </div>
         <p class="text-xs">
           <b>n. {{ combo.id }}</b>
-          @for (c of combo.colors; track c.name) {
-            · {{ c.name }}
+          @if (showNames()) {
+            @for (c of combo.colors; track c.name) {
+              · {{ c.name }}
+            }
           }
         </p>
         <button type="button" class="min-h-11 self-end rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50 border-control"

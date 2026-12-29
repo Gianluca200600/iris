@@ -9,6 +9,8 @@ import { HexCode } from '../../../shared/hex-code/hex-code';
 
 import { RouterLink } from '@angular/router';
 
+import { SettingsService } from '../../../core/services/settings-service';
+
 @Component({
   selector: 'app-color-detail',
   imports: [HexCode, PageHeader, RouterLink],
@@ -16,6 +18,7 @@ import { RouterLink } from '@angular/router';
 })
 export class ColorDetail {
   private wada = inject(WadaService);
+  protected showNames = inject(SettingsService).showColorNames;
   private palettes = inject(PaletteService);
 
   // Ids of the combinations saved during this visit

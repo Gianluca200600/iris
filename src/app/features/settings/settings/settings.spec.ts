@@ -1,21 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { BackupService } from '../../../core/services/backup-service';
 import { Settings } from './settings';
 
 describe('Settings', () => {
-  let component: Settings;
-  let fixture: ComponentFixture<Settings>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Settings],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Settings);
-    component = fixture.componentInstance;
+  it('shows a message when the import fails', async () => {
+    const backup = { import: () => Promise.reject(new Error('bad file')) };
+    TestBed.configureTestingModule({ providers: [{ provide: BackupService, useValue: backup }] });
+    const fixture = TestBed.createComponent(Settings);
     await fixture.whenStable();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const input = { files: [{ text: async () => '' }], value: '' } as unknown as HTMLInputElement;
+    await fixture.componentInstance.importData(input);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Unable to import this file.');
   });
 });
