@@ -1,9 +1,18 @@
 import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-bottom-nav',
-  styleUrl: './bottom-nav.css',
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './bottom-nav.html',
 })
-export class BottomNav {}
+export class BottomNav {
+
+  readonly tabs = [
+    { path: '/color', label: 'Color' },
+    { path: '/wardrobe', label: 'Wardrobe' },
+    { path: '/outfits', label: 'Outfits' },
+    { path: '/palettes', label: 'Palettes' },
+  ];
+
+}

@@ -1,1 +1,13 @@
-<p>bottom-nav works!</p>
+<nav class="flex gap-1 border-t border-neutral-200 bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+
+    @for (tab of tabs; track tab.path) {
+
+    <a class="flex-1 rounded-lg py-3 text-center text-sm font-semibold text-neutral-600" 
+        [routerLink]="tab.path"
+        routerLinkActive="!bg-neutral-900 !text-white" ariaCurrentWhenActive="page">
+        {{ tab.label }}
+    </a>
+    
+    }
+
+</nav>

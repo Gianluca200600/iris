@@ -1,1 +1,30 @@
-<p>color-picker works!</p>
+<div class="mx-auto flex max-w-md flex-col gap-5 p-5">
+    
+    <h1 class="text-center text-2xl font-bold">
+        Pick a color
+    </h1>
+
+    <app-color-wheel class="mx-auto block w-64" 
+        [(hue)]="hue" 
+        [(saturation)]="saturation" 
+        [(value)]="value" 
+    />
+
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+        Brightness
+        <input type="range" min="0" max="1" step="0.01" class="h-11" 
+            [value]="value()"
+            (input)="value.set(+$any($event.target).value)" />
+    </label>
+
+    <div class="flex items-center gap-3">
+        <div class="size-12 rounded-lg border" [style.background]="hex()"></div>
+        <span class="font-mono">{{ hex() }}</span>
+    </div>
+
+    <a class="rounded-xl bg-neutral-900 p-4 text-center font-semibold text-white"
+        [routerLink]="['/color', hex().slice(1)]">
+        See combinations
+    </a>
+    
+</div>

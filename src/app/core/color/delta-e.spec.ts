@@ -17,7 +17,7 @@ const SHARMA = [
 
 describe('deltaE00', () => {
   SHARMA.forEach(([L1, a1, b1, L2, a2, b2, expected], i) => {
-    it(`coppia di riferimento ${i + 1}`, () => {
+    it(`reference pair ${i + 1}`, () => {
       const p = lab(L1, a1, b1);
       const q = lab(L2, a2, b2);
       expect(deltaE00(p, q)).toBeCloseTo(expected, 4);
@@ -27,7 +27,7 @@ describe('deltaE00', () => {
 });
 
 describe('deltaE76', () => {
-  it('è la distanza euclidea', () => {
+  it('is the Euclidean distance', () => {
     expect(deltaE76(lab(0, 0, 0), lab(2, 3, 6))).toBe(7);
   });
 });

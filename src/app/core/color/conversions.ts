@@ -12,7 +12,7 @@ export function hexToRgb(hex: string): Vec {
     const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   
     if (!match) 
-        throw new Error(`HEX non valido: ${hex}`);
+        throw new Error(`Invalid HEX: ${hex}`);
   
     const n = parseInt(match[1], 16);
     return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
@@ -53,8 +53,8 @@ function f(t: number): number {
 export function xyzToLab([x,y,z]: Vec): Lab {
 
     const fx = f(x / WHITE[0]);
-    const fy = f(y / WHITE[0]);
-    const fz = f(z / WHITE[0]);
+    const fy = f(y / WHITE[1]);
+    const fz = f(z / WHITE[2]);
 
     return {
         L: 116*fy - 16,

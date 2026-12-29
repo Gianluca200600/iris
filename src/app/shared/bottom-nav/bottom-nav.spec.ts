@@ -1,21 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { BottomNav } from './bottom-nav';
 
 describe('BottomNav', () => {
-  let component: BottomNav;
-  let fixture: ComponentFixture<BottomNav>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [BottomNav],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(BottomNav);
-    component = fixture.componentInstance;
+  it('shows the four tabs', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(BottomNav);
     await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('a').length).toBe(4);
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  
 });

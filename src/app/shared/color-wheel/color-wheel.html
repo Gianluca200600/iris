@@ -1,1 +1,17 @@
-<p>color-wheel works!</p>
+<div class="relative aspect-square w-full cursor-crosshair touch-none rounded-full"
+     role="application" aria-label="Color wheel"
+     style="background:
+       radial-gradient(circle closest-side, #fff, transparent),
+       conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
+     (pointerdown)="start($event)" 
+     (pointermove)="move($event)">
+
+  <div class="pointer-events-none absolute inset-0 rounded-full bg-black"
+       [style.opacity]="1 - value()">
+  </div>
+  <div class="pointer-events-none absolute size-5 -translate-1/2 rounded-full border-2 border-white shadow"
+       [style.left.%]="position(cos)" 
+       [style.top.%]="position(sin)">
+  </div>
+
+</div>

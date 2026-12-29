@@ -7,7 +7,7 @@ describe('hexToLab', () => {
   ] as const;
 
   for (const [hex, L, a, b] of cases) {
-    it(`converte ${hex}`, () => {
+    it(`converts ${hex}`, () => {
       const lab = hexToLab(hex);
       expect(lab.L).toBeCloseTo(L, 1);
       expect(lab.a).toBeCloseTo(a, 1);
@@ -15,7 +15,7 @@ describe('hexToLab', () => {
     });
   }
 
-  it('do not accpet invalid HEX', () => {
+  it('rejects an invalid HEX', () => {
     expect(() => hexToLab('#12')).toThrow();
   });
 });

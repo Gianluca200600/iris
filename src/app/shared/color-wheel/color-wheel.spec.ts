@@ -1,21 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ColorWheel } from './color-wheel';
 
 describe('ColorWheel', () => {
-  let component: ColorWheel;
-  let fixture: ComponentFixture<ColorWheel>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ColorWheel],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ColorWheel);
-    component = fixture.componentInstance;
+  it('places the marker according to hue and saturation', async () => {
+    const fixture = TestBed.createComponent(ColorWheel);
+    fixture.componentRef.setInput('hue', 0);
+    fixture.componentRef.setInput('saturation', 1);
+    fixture.componentRef.setInput('value', 1);
     await fixture.whenStable();
+    const marker: HTMLElement = fixture.nativeElement.querySelector('.size-5');
+    expect(marker.style.left).toBe('100%');
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  
 });
