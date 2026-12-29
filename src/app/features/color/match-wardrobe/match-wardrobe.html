@@ -1,5 +1,6 @@
 <app-page-header heading="Match my wardrobe" />
 
+<div class="page-scroll">
 <main class="mx-auto grid w-full max-w-md items-start gap-5 p-5 md:max-w-5xl md:grid-cols-2">
   @if (result.isLoading()) {
     <p>Loading…</p>
@@ -10,7 +11,7 @@
     <p class="col-span-full text-sm">Combinations with <b>{{ data.anchor.name }}</b>, best matches first.</p>
 
     @for (combo of data.combinations; track combo.id) {
-      <section class="flex flex-col gap-2 border-b border-neutral-200 pb-4 dark:border-neutral-800">
+      <section class="flex flex-col gap-2 border-b border-line pb-4">
         <p class="text-sm">
           <b>n. {{ combo.id }}</b> · {{ combo.covered }} of {{ combo.slots.length }} colors
           · score {{ (combo.score * 100).toFixed(0) }}
@@ -22,11 +23,11 @@
                     [title]="slot.color.name"></span>
               @if (slot.garment; as g) {
                 <a class="flex flex-col gap-1" [routerLink]="['/wardrobe', g.id]">
-                  <span class="h-16 rounded-lg border dark:border-neutral-700" [style.background]="g.colors[0].hex"></span>
+                  <span class="h-16 rounded-lg border border-line" [style.background]="g.colors[0].hex"></span>
                   <span class="truncate font-semibold">{{ g.name }}</span>
                 </a>
               } @else {
-                <span class="flex h-16 items-center justify-center rounded-lg border border-dashed text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+                <span class="flex h-16 items-center justify-center rounded-lg border border-dashed text-muted border-line">
                   Missing
                 </span>
               }
@@ -39,3 +40,4 @@
     }
   }
 </main>
+</div>

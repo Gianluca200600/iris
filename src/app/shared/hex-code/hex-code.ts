@@ -6,16 +6,18 @@ import { Clipboard } from '@capacitor/clipboard';
   templateUrl: './hex-code.html',
 })
 export class HexCode {
-  
   readonly hex = input.required<string>();
   readonly copied = signal(false);
+  readonly failed = signal(false);
   private timer?: ReturnType<typeof setTimeout>;
 
   async copy() {
+    this.failed.set(false);
     try {
       await Clipboard.write({ string: this.hex() });
     } catch (error) {
       console.error(error);
+      this.failed.set(true);
       return;
     }
     // Show the confirmation for a moment
@@ -23,5 +25,4 @@ export class HexCode {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.copied.set(false), 1500);
   }
-
 }

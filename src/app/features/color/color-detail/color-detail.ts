@@ -21,7 +21,10 @@ export class ColorDetail {
   // Ids of the combinations saved during this visit
   readonly saved = signal<number[]>([]);
 
+  readonly error = signal('');
+
   async save(id: number, colors: { hex: string }[]) {
+    this.error.set('');
     // Mark first, so that a double tap does not save twice
     this.saved.update((ids) => [...ids, id]);
     try {
@@ -29,6 +32,7 @@ export class ColorDetail {
     } catch (error) {
       this.saved.update((ids) => ids.filter((x) => x !== id));
       console.error(error);
+      this.error.set('Unable to save the palette.');
     }
   }
 

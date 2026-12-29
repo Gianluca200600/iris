@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeService } from './core/services/theme-service';
 import { BottomNav } from './shared/bottom-nav/bottom-nav';
+import { BackButtonService } from './core/services/back-button-service';
 
 @Component({
   selector: 'app-root',
@@ -9,6 +10,8 @@ import { BottomNav } from './shared/bottom-nav/bottom-nav';
   templateUrl: './app.html',
 })
 export class App {
-  // Injected here so that the theme is applied at startup
+
   protected theme = inject(ThemeService);
+  protected backButton = inject(BackButtonService);
+
 }

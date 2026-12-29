@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -18,6 +19,7 @@ import { PageHeader } from '../../../shared/page-header/page-header';
 export class GarmentEdit implements OnInit {
   private wardrobe = inject(WardrobeService);
   private router = inject(Router);
+  private location = inject(Location);
   private picked = inject(ColorService);
 
   // From the `wardrobe/:id/edit` route, undefined for a new garment
@@ -37,14 +39,21 @@ export class GarmentEdit implements OnInit {
   readonly hex = computed(() => hsvToHex(this.hue(), this.saturation(), this.value()));
 
   readonly busy = signal(false);
-  readonly failed = signal(false);
+  readonly error = signal('');
   private otherColors: GarmentColor[] = [];
 
   async ngOnInit() {
     const id = this.id();
     if (!id) return;
     this.busy.set(true); // no saving before the garment is loaded
-    const garment = await this.wardrobe.get(id);
+    let garment;
+    try {
+      garment = await this.wardrobe.get(id);
+    } catch (error) {
+      console.error(error);
+      this.error.set('Unable to load the garment.');
+      return; // saving stays disabled
+    }
     if (!garment) {
       await this.router.navigateByUrl('/wardrobe');
       return;
@@ -66,7 +75,7 @@ export class GarmentEdit implements OnInit {
     const name = this.name().trim();
     if (!name || this.busy()) return;
     this.busy.set(true);
-    this.failed.set(false);
+    this.error.set('');
 
     const draft = {
       name,
@@ -80,10 +89,10 @@ export class GarmentEdit implements OnInit {
     try {
       const id = this.id();
       await (id ? this.wardrobe.update(id, draft) : this.wardrobe.create(draft));
-      await this.router.navigateByUrl('/wardrobe');
+      this.location.back();
     } catch (error) {
       console.error(error);
-      this.failed.set(true);
+      this.error.set('Unable to save the garment.');
       this.busy.set(false);
     }
   }

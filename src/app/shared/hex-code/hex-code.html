@@ -1,4 +1,4 @@
-<button type="button" class="min-h-11 min-w-24 cursor-pointer rounded-lg px-2 text-left font-mono text-sm hover:bg-black/5 dark:hover:bg-white/10"
+<button type="button" class="min-h-11 min-w-24 cursor-pointer rounded-lg px-2 text-left font-mono text-sm hover:bg-ink/5"
         [attr.aria-label]="'Copy ' + hex()" (click)="copy()">
-  <span aria-live="polite">{{ copied() ? 'Copied!' : hex() }}</span>
+  <span aria-live="polite">{{ failed() ? 'Copy failed' : copied() ? 'Copied!' : hex() }}</span>
 </button>

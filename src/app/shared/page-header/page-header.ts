@@ -4,10 +4,9 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-page-header',
   templateUrl: './page-header.html',
-  host: { class: 'sticky top-0 z-10 block' }, // stays on top while the page scrolls
+  host: { class: 'block shrink-0' },
 })
 export class PageHeader {
-
   private router = inject(Router);
 
   readonly heading = input.required<string>();
@@ -16,5 +15,4 @@ export class PageHeader {
   goHome() {
     this.router.navigateByUrl('/color');
   }
-  
 }

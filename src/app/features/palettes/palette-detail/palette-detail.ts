@@ -1,5 +1,5 @@
+import { Location } from '@angular/common';
 import { Component, inject, input, resource, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { PaletteService } from '../../../core/services/palette-service';
 import { HexCode } from '../../../shared/hex-code/hex-code';
 import { PageHeader } from '../../../shared/page-header/page-header';
@@ -11,12 +11,13 @@ import { PageHeader } from '../../../shared/page-header/page-header';
 })
 export class PaletteDetail {
   private service = inject(PaletteService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   // From the `palettes/:id` route
   readonly id = input.required<string>();
   readonly renamed = signal(false);
   readonly confirming = signal(false);
+  readonly error = signal('');
 
   readonly palette = resource({
     params: () => this.id(),
@@ -26,12 +27,27 @@ export class PaletteDetail {
   async rename(event: Event, name: string) {
     event.preventDefault(); // do not reload the page
     if (!name.trim()) return;
-    await this.service.rename(this.id(), name.trim());
-    this.renamed.set(true);
+    await this.run('Unable to rename the palette.', async () => {
+      await this.service.rename(this.id(), name.trim());
+      this.renamed.set(true);
+    });
   }
 
   async remove() {
-    await this.service.remove(this.id());
-    await this.router.navigateByUrl('/palettes');
+    await this.run('Unable to delete the palette.', async () => {
+      await this.service.remove(this.id());
+      this.location.back();
+    });
+  }
+
+  // Shows the message if the action fails
+  private async run(message: string, action: () => Promise<void>) {
+    this.error.set('');
+    try {
+      await action();
+    } catch (error) {
+      console.error(error);
+      this.error.set(message);
+    }
   }
 }

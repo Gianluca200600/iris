@@ -1,5 +1,6 @@
 <app-page-header heading="Palettes" />
 
+<div class="page-scroll">
 <main class="mx-auto grid w-full max-w-md content-start gap-3 p-5 md:max-w-3xl md:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
   @if (palettes.error()) {
     <p>Unable to load your palettes.</p>
@@ -16,5 +17,8 @@
     } @empty {
       <p>No palettes yet.</p>
     }
+  } @else {
+    <p>Loading…</p>
   }
 </main>
+</div>

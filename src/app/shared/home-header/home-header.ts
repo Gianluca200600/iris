@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-home-header',
   templateUrl: './home-header.html',
-  host: { class: 'sticky top-0 z-10 block' },
+  host: { class: 'block shrink-0' },
 })
 export class HomeHeader {
   private router = inject(Router);

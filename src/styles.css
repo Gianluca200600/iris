@@ -3,16 +3,81 @@
 /* The dark variant follows the .dark class set by ThemeService */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Native controls (select, range, input) */
+/*
+  Theme based on Sanzo Wada, combination 135:
+  Sulpher Yellow #f5ecc2, Cossack Green #437742, Salvia Blue #97acc8
+*/
 :root {
   color-scheme: light;
+  --surface: #fbf8ea;
+  --raised: #ffffff;
+  --ink: #1c2a1b;
+  --muted: #56634f;
+  --line: #e6dfbd;
+  --control: #7a8572;
+  --primary: #437742;
+  --on-primary: #ffffff;
+  --accent: #97acc8;
+  --on-accent: #14201f;
+  --danger: #a52a2a;
+  --on-danger: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
+  --surface: #121a11;
+  --raised: #1b261a;
+  --ink: #f2efd9;
+  --muted: #aab5a0;
+  --line: #2e3b2b;
+  --control: #738270;
+  --primary: #f5ecc2;
+  --on-primary: #1c2a1b;
+  --accent: #97acc8;
+  --on-accent: #14201f;
+  --danger: #ff9d92;
+  --on-danger: #2a0b08;
 }
 
-/* Routed pages must be blocks, otherwise the sticky header scrolls away */
+/* Semantic colors: bg-surface, text-muted, bg-primary, ... */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+}
+
+input[type="range"] {
+  accent-color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Page layout: fixed header, scrollable content with a hidden scrollbar */
 router-outlet + * {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.page-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.page-scroll::-webkit-scrollbar {
+  display: none;
 }

@@ -1,5 +1,6 @@
+import { Location } from '@angular/common';
 import { Component, inject, input, resource, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Garment } from '../../../core/models/garment';
 import { WardrobeService } from '../../../core/services/wardrobe-service';
 import { HexCode } from '../../../shared/hex-code/hex-code';
@@ -12,11 +13,12 @@ import { PageHeader } from '../../../shared/page-header/page-header';
 })
 export class GarmentDetail {
   private wardrobe = inject(WardrobeService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   // From the `wardrobe/:id` route
   readonly id = input.required<string>();
   readonly confirming = signal(false);
+  readonly error = signal('');
 
   readonly garment = resource({
     params: () => this.id(),
@@ -24,14 +26,29 @@ export class GarmentDetail {
   });
 
   async toggleArchive(garment: Garment) {
-    await (garment.archived
-      ? this.wardrobe.restore(garment.id)
-      : this.wardrobe.archive(garment.id));
-    this.garment.reload();
+    await this.run('Unable to update the garment.', async () => {
+      await (garment.archived
+        ? this.wardrobe.restore(garment.id)
+        : this.wardrobe.archive(garment.id));
+      this.garment.reload();
+    });
   }
 
   async remove() {
-    await this.wardrobe.remove(this.id());
-    await this.router.navigateByUrl('/wardrobe');
+    await this.run('Unable to delete the garment.', async () => {
+      await this.wardrobe.remove(this.id());
+      this.location.back();
+    });
+  }
+
+  // Shows the message if the action fails
+  private async run(message: string, action: () => Promise<void>) {
+    this.error.set('');
+    try {
+      await action();
+    } catch (error) {
+      console.error(error);
+      this.error.set(message);
+    }
   }
 }
