@@ -1,1 +1,77 @@
 <app-page-header heading="Account" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5">
+  @if (auth.user(); as user) {
+    <div>
+      <p class="text-2xl font-bold">{{ user.name || 'Your account' }}</p>
+      <p class="break-all text-sm text-muted">{{ user.email }}</p>
+    </div>
+    <p role="status" class="text-sm text-muted">
+      @if (sync.status() === 'syncing') {
+        Syncing…
+      } @else if (sync.status() === 'error') {
+        Sync failed. Your changes are kept on this device.
+      } @else if (sync.lastSync(); as last) {
+        Synced on {{ last | date: 'd MMM, HH:mm' }}
+      } @else {
+        Not synced yet.
+      }
+    </p>
+    <button type="button" class="h-11 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+            [disabled]="sync.status() === 'syncing'" (click)="sync.sync()">Sync now</button>
+
+    @if (user.provider === 'password' && !user.verified) {
+      <p class="text-sm">Your email address is not confirmed yet. Use the link we sent you.</p>
+      <button type="button" class="h-11 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+              [disabled]="busy()" (click)="resend()">Send the email again</button>
+    }
+
+    @if (message()) {
+      <p role="status" class="text-sm">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+    }
+
+    @if (asking() === 'logout') {
+      <p class="text-sm font-semibold">What should happen to the data on this device?</p>
+      <button type="button" class="h-11 rounded-lg border border-control font-semibold"
+              [disabled]="busy()" (click)="logout(false)">Log out and keep the data</button>
+      <button type="button" class="h-11 rounded-lg bg-danger font-semibold text-on-danger"
+              [disabled]="busy()" (click)="logout(true)">Log out and delete the data</button>
+      <button type="button" class="h-11 rounded-lg text-sm font-semibold underline"
+              (click)="asking.set(null)">Cancel</button>
+    } @else {
+      <button type="button" class="h-11 rounded-lg border border-control font-semibold"
+              (click)="asking.set('logout')">Log out</button>
+    }
+
+    @if (asking() === 'delete') {
+      <form class="flex flex-col gap-3" (submit)="deleteAccount($event)">
+        <p class="text-sm">Your account and its online data will be removed for good. The data on this device stays.</p>
+        @if (user.provider === 'password') {
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          Password
+          <input name="password" type="password" autocomplete="current-password" required
+                 class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+        </label>
+        } @else {
+          <p class="text-sm">Google will ask you to sign in once more.</p>
+        }
+        <div class="flex gap-2">
+          <button type="button" class="h-11 flex-1 rounded-lg border border-control font-semibold"
+                  (click)="asking.set(null)">Cancel</button>
+          <button class="h-11 flex-1 rounded-lg bg-danger font-semibold text-on-danger disabled:opacity-50"
+                  [disabled]="busy()">Delete account</button>
+        </div>
+      </form>
+    } @else {
+      <button type="button" class="h-11 rounded-lg font-semibold text-danger"
+              (click)="asking.set('delete')">Delete account</button>
+    }
+  } @else {
+    <p>You are not signed in.</p>
+  }
+</main>
+</div>

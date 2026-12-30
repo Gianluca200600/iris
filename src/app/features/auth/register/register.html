@@ -1,1 +1,43 @@
 <app-page-header heading="Sign up" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5">
+  @if (!auth.configured) {
+    <p>Accounts are not set up yet.</p>
+  } @else {
+    <app-google-button />
+    <p class="text-center text-sm text-muted">or with email</p>
+    <form class="flex flex-col gap-4"
+          (submit)="submit($event, name.value, email.value, password.value, repeated.value)">
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Your name
+        <input #name autocomplete="name" maxlength="30" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Email
+        <input #email type="email" autocomplete="email" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Password (at least 8 characters)
+        <input #password type="password" autocomplete="new-password" minlength="8" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Repeat password
+        <input #repeated type="password" autocomplete="new-password" minlength="8" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+      @if (error()) {
+        <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+      }
+      <button class="h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
+              [disabled]="busy()">Create account</button>
+    </form>
+    <a class="py-3 text-center text-sm font-semibold underline" routerLink="/login" [replaceUrl]="true">
+      I already have an account
+    </a>
+  }
+</main>
+</div>

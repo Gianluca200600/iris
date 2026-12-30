@@ -131,9 +131,19 @@ export class BackupService {
 
   async deleteAll(): Promise<void> {
     await this.database.transaction(
-      ['outfit_garment', 'outfit', 'garment_photo', 'garment_color', 'garment', 'palette_color', 'palette']
+      ['outfit_garment', 'outfit', 'garment_photo', 'garment_color', 'garment', 'palette_color', 'palette',
+        'sync_state']
         .map((table) => ({ statement: `DELETE FROM ${table}`, values: [] })),
     );
+  }
+
+  // Soft delete of everything, so that the deletion reaches the account too
+  async markAllDeleted(): Promise<void> {
+    const now = Date.now();
+    await this.database.transaction(['outfit', 'garment', 'palette'].map((table) => ({
+      statement: `UPDATE ${table} SET deleted_at = ?, updated_at = ? WHERE deleted_at IS NULL`,
+      values: [now, now],
+    })));
   }
 
   // The file comes from outside, so it is checked before use
@@ -179,7 +189,7 @@ export class BackupService {
     const columns = TABLES[table].filter((c) => c !== 'id');
     return {
       statement: `UPDATE ${table} SET ${columns.map((c) => `${c} = ?`).join(', ')},
-        deleted_at = NULL WHERE id = ?`,
+        deleted_at = NULL, version = -1 WHERE id = ?`,
       values: [...columns.map((c) => row[c] ?? null), row['id']],
     };
   }

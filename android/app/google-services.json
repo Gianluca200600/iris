@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "648087611567",
+    "project_id": "iris-gini",
+    "storage_bucket": "iris-gini.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:648087611567:android:848addb4cfd00152edcc5a",
+        "android_client_info": {
+          "package_name": "com.gini.iris"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "648087611567-dn27ojl6uhqi4nbj171haejhjqldu1c5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCroNDX0vcVfYG3p6UKou3rxTJLjHmdYv8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "648087611567-dn27ojl6uhqi4nbj171haejhjqldu1c5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

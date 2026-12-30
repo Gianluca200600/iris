@@ -1,0 +1,5 @@
+<button type="button" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-control font-semibold disabled:opacity-50"
+            [disabled]="busy()" (click)="login()">Continue with Google</button>
+    @if (error()) {
+      <p role="alert" class="mt-2 text-sm text-danger">{{ error() }}</p>
+    }

@@ -1,5 +1,5 @@
 export const DB_NAME = 'iris';
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 const PALETTE = `
 CREATE TABLE IF NOT EXISTS palette (
@@ -82,10 +82,18 @@ CREATE TABLE IF NOT EXISTS outfit_garment (
   PRIMARY KEY (outfit_id, garment_id)
 );`;
 
+// Where the last download of each account stopped
+const SYNC_STATE = `
+CREATE TABLE IF NOT EXISTS sync_state (
+  user_id TEXT PRIMARY KEY,
+  cursor  INTEGER NOT NULL
+);`;
+
 export const MIGRATIONS = [
   { toVersion: 1, statements: [PALETTE, PALETTE_COLOR] },
   { toVersion: 2, statements: [GARMENT, GARMENT_COLOR] },
   { toVersion: 3, statements: [GARMENT_PHOTO] },
   { toVersion: 4, statements: [PHOTO_SHADES] },
   { toVersion: 5, statements: [OUTFIT, OUTFIT_GARMENT] },
+  { toVersion: 6, statements: [SYNC_STATE] },
 ];

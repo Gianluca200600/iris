@@ -10,7 +10,15 @@
              [value]="settings.userName()"
              (change)="settings.set('userName', $any($event.target).value.trim())" />
     </label>
-    <p class="text-sm text-muted">Accounts and sync are not available yet.</p>
+    @if (!auth.configured) {
+      <p class="text-sm text-muted">Accounts and sync are not available yet.</p>
+    } @else if (auth.user(); as user) {
+      <a class="flex h-11 items-center justify-center rounded-lg border border-control px-3 font-semibold"
+         routerLink="/account"><span class="truncate">Account: {{ user.email }}</span></a>
+    } @else {
+      <a class="flex h-11 items-center justify-center rounded-lg border border-control font-semibold"
+         routerLink="/login">Log in or create an account</a>
+    }
   </section>
 
   <fieldset class="flex flex-col gap-2">
@@ -53,7 +61,7 @@
     <input #file type="file" accept=".json,application/json" class="hidden" (change)="importData(file)" />
 
     @if (confirming()) {
-      <p class="text-sm">This removes all garments, outfits and palettes. It cannot be undone.</p>
+      <p class="text-sm">This removes all garments, outfits and palettes{{ auth.user() ? ', also from your account' : '' }}. It cannot be undone.</p>
       <div class="flex gap-2">
         <button type="button" class="h-11 flex-1 rounded-lg border border-control font-semibold"
                 (click)="confirming.set(false)">Cancel</button>

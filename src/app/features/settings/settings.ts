@@ -1,16 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth-service';
 import { BackupService } from '../../core/services/backup-service';
 import { SettingsService } from '../../core/services/settings-service';
 import { PageHeader } from '../../shared/page-header/page-header';
 
 @Component({
   selector: 'app-settings',
-  imports: [PageHeader],
+  imports: [PageHeader, RouterLink],
   templateUrl: './settings.html',
 })
 export class Settings {
   private backup = inject(BackupService);
   protected settings = inject(SettingsService);
+  protected auth = inject(AuthService);
 
   readonly version = '0.1.0';
   readonly themes = [
@@ -47,7 +50,9 @@ export class Settings {
 
   deleteData() {
     return this.run('Unable to delete your data.', async () => {
-      await this.backup.deleteAll();
+      // With an account, the data is deleted there too
+      if (this.auth.user()) await this.backup.markAllDeleted();
+      else await this.backup.deleteAll();
       this.confirming.set(false);
       return 'All data deleted.';
     });

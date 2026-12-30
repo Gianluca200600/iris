@@ -1,15 +1,13 @@
-import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth-service';
+import { authMessage } from './auth-service';
 
-describe('AuthService', () => {
-  let service: AuthService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(AuthService);
+describe('authMessage', () => {
+  it('explains the known errors', () => {
+    expect(authMessage({ code: 'auth/invalid-credential' })).toBe('Wrong email or password.');
+    expect(authMessage(new Error('boom'))).toBe('Something went wrong. Try again.');
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('says nothing when the user closes the sign-in window', () => {
+    expect(authMessage({ code: 'auth/popup-closed-by-user' })).toBe('');
+    expect(authMessage(new Error('The user canceled the sign-in flow.'))).toBe('');
   });
 });

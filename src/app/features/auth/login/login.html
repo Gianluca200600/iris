@@ -1,1 +1,32 @@
 <app-page-header heading="Log in" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5">
+  @if (!auth.configured) {
+    <p>Accounts are not set up yet.</p>
+  } @else {
+    <app-google-button />
+    <p class="text-center text-sm text-muted">or with email</p>
+    <form class="flex flex-col gap-4" (submit)="submit($event, email.value, password.value)">
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Email
+        <input #email type="email" autocomplete="email" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Password
+        <input #password type="password" autocomplete="current-password" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+      @if (error()) {
+        <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+      }
+      <button class="h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
+              [disabled]="busy()">Log in</button>
+    </form>
+    <a class="py-3 text-center text-sm font-semibold underline" routerLink="/reset-password">Forgot your password?</a>
+    <a class="flex h-11 items-center justify-center rounded-lg border border-control font-semibold"
+       routerLink="/register" [replaceUrl]="true">Create an account</a>
+  }
+</main>
+</div>
