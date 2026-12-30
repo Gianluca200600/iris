@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HarmonyGenerator } from './harmony-generator';
 
@@ -10,6 +11,7 @@ describe('HarmonyGenerator', () => {
       imports: [HarmonyGenerator],
     }).compileComponents();
 
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(HarmonyGenerator);
     component = fixture.componentInstance;
     await fixture.whenStable();
