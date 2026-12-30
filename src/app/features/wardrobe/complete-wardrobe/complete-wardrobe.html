@@ -1,1 +1,42 @@
 <app-page-header heading="Complete your wardrobe" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5 md:max-w-3xl">
+  @if (result.error()) {
+    <p>Unable to compute the suggestions.</p>
+  } @else if (result.hasValue()) {
+    @let data = result.value();
+    <p class="text-sm text-muted">Colors that would complete the most combinations of Sanzo Wada with what you own.</p>
+    <ul class="grid gap-3 md:grid-cols-2">
+      @for (s of data.suggestions; track s.color.name) {
+        <li class="flex flex-col gap-2 rounded-xl border border-line bg-raised p-3">
+          <a class="h-16 rounded-lg border border-line" [style.background]="s.color.hex"
+             [routerLink]="['/color', s.color.hex.slice(1)]" [attr.aria-label]="'See combinations of ' + s.color.name"></a>
+          <div class="flex items-center justify-between gap-2">
+            @if (showNames()) {
+              <span class="min-w-0 truncate font-semibold">{{ s.color.name }}</span>
+            }
+            <app-hex-code [hex]="s.color.hex" />
+          </div>
+          <p class="text-sm">Completes {{ s.combinations.length }}
+            {{ s.combinations.length === 1 ? 'combination' : 'combinations' }}, together with:</p>
+          <div class="grid grid-cols-5 gap-2">
+            @for (g of s.partners.slice(0, 5); track g.id) {
+              <a [routerLink]="['/wardrobe', g.id]" [attr.aria-label]="g.name">
+                <app-garment-thumb [garment]="g" />
+              </a>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="col-span-full">
+          {{ data.empty ? 'Your wardrobe is empty.' : 'No suggestions yet. Add more garments.' }}
+          <a class="font-semibold underline" routerLink="/wardrobe/new">Add a garment</a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Loading…</p>
+  }
+</main>
+</div>

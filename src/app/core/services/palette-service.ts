@@ -32,6 +32,23 @@ export class PaletteService {
     ]);
   }
 
+  // A palette made by the user
+  async create(name: string, colors: string[]): Promise<string> {
+    const id = crypto.randomUUID();
+    const now = Date.now();
+    await this.database.transaction([
+      {
+        statement: 'INSERT INTO palette (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)',
+        values: [id, name, now, now],
+      },
+      ...colors.map((hex, position) => ({
+        statement: 'INSERT INTO palette_color (palette_id, position, hex) VALUES (?, ?, ?)',
+        values: [id, position, hex],
+      })),
+    ]);
+    return id;
+  }
+
   // All saved palettes, newest first
   async list(): Promise<Palette[]> {
     const rows = await this.database.query<Row>(

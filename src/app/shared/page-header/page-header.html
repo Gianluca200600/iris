@@ -1,7 +1,7 @@
 <header class="flex items-center gap-2 border-b border-line bg-raised px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
   @if (back()) {
-    <button type="button" class="size-11 rounded-full text-2xl" aria-label="Back to home"
-            (click)="goHome()">←</button>
+    <button type="button" class="size-11 rounded-full text-2xl" aria-label="Back"
+            (click)="goBack()">←</button>
   }
   <h1 class="flex min-h-11 items-center px-2 text-xl font-bold">{{ heading() }}</h1>
 </header>

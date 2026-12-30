@@ -1,1 +1,50 @@
 <app-page-header heading="Search from a photo" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5 md:max-w-2xl">
+  <div class="flex gap-2">
+    <button type="button" class="h-12 flex-1 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
+            [disabled]="analyzing()" (click)="camera.click()">Take photo</button>
+    <button type="button" class="h-12 flex-1 rounded-xl border border-control font-semibold disabled:opacity-50"
+            [disabled]="analyzing()" (click)="gallery.click()">Choose photo</button>
+  </div>
+  <input #camera type="file" accept="image/*" capture="environment" class="hidden" (change)="addPhoto(camera)" />
+  <input #gallery type="file" accept="image/*" class="hidden" (change)="addPhoto(gallery)" />
+
+  @if (analyzing()) {
+    <p role="status" class="text-sm">Reading the photo…</p>
+  }
+  @if (error()) {
+    <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+  }
+
+  @if (result(); as r) {
+    <img [src]="r.photo" alt="Chosen photo" class="max-h-80 w-full rounded-2xl border border-line object-contain" />
+    <h2 class="text-sm font-semibold">Main colors</h2>
+    <p class="text-sm text-muted">Tap a color to see its combinations.</p>
+    <ul class="flex flex-col gap-2">
+      @for (c of r.colors; track $index) {
+        <li class="flex items-center gap-3">
+          <a class="h-11 flex-1 rounded-lg border border-line" [style.background]="c.hex"
+             [routerLink]="['/color', c.hex.slice(1)]" [attr.aria-label]="'See combinations of ' + c.hex"></a>
+          <app-hex-code [hex]="c.hex" />
+        </li>
+      }
+    </ul>
+    <button type="button" class="h-11 rounded-lg border border-control font-semibold"
+            (click)="picking.set(true)">Pick another point</button>
+    <a class="flex h-11 items-center justify-center rounded-lg border border-control font-semibold"
+       routerLink="/palettes/new" [queryParams]="paletteQuery()">Save as palette</a>
+  }
+</main>
+</div>
+
+@if (picking() && result(); as r) {
+  <div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-surface p-4"
+       role="dialog" aria-modal="true" aria-label="Pick a color">
+    <p class="text-sm">Drag on the photo and release to choose the color.</p>
+    <app-eyedropper [src]="r.photo" (picked)="open($event)" />
+    <button type="button" class="h-11 w-full max-w-md rounded-lg border border-control text-sm font-semibold"
+            (click)="picking.set(false)">Cancel</button>
+  </div>
+}

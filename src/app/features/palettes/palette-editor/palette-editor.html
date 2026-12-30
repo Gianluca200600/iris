@@ -1,1 +1,61 @@
-<app-page-header heading="Edit palette" />
+<app-page-header heading="New palette" />
+
+<div class="page-scroll">
+<main class="mx-auto w-full max-w-md p-5 landscape:max-w-4xl">
+  @if (current(); as c) {
+  <form class="grid items-start gap-4 landscape:grid-cols-2" (submit)="save($event)">
+    <div class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Name
+        <input class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" maxlength="60" required
+               [value]="name()" (input)="name.set($any($event.target).value)" />
+      </label>
+
+      <div class="flex gap-2" role="group" aria-label="Palette colors">
+        @for (hex of hexes(); track $index) {
+          <button type="button" class="h-16 flex-1 cursor-pointer rounded-lg border border-line"
+                  [class.outline-3]="selected() === $index" [class.outline-primary]="selected() === $index"
+                  [style.background]="hex" [attr.aria-pressed]="selected() === $index"
+                  [attr.aria-label]="'Edit color ' + hex" (click)="selected.set($index)"></button>
+        }
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+                [disabled]="list().length >= max" (click)="add()">Add color</button>
+        <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+                [disabled]="list().length <= min" (click)="remove()">Remove color</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <app-color-wheel class="mx-auto block w-[min(16rem,70vw,55dvh)]"
+        [hue]="c.h" (hueChange)="change({ h: $event })"
+        [saturation]="c.s" (saturationChange)="change({ s: $event })"
+        [value]="c.v" (valueChange)="change({ v: $event })" />
+
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Brightness
+        <input type="range" min="0" max="1" step="0.01" class="h-11"
+               [value]="c.v" (input)="change({ v: +$any($event.target).value })" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        HEX
+        <input class="h-11 rounded-lg border border-control bg-raised px-3 font-mono font-normal" maxlength="7"
+               autocapitalize="characters" spellcheck="false"
+               [value]="hexes()[selected()]" (change)="type($any($event.target).value)" />
+      </label>
+      <app-hex-code [hex]="hexes()[selected()]" />
+    </div>
+
+    @if (error()) {
+      <p role="alert" class="col-span-full text-sm text-danger">{{ error() }}</p>
+    }
+
+    <button class="col-span-full h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
+            [disabled]="busy() || !name().trim()">Save palette</button>
+  </form>
+  }
+</main>
+</div>

@@ -1,1 +1,61 @@
 <app-page-header heading="Wada combinations" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5 md:max-w-3xl lg:max-w-5xl">
+  <label class="flex flex-col gap-1 text-sm font-semibold">
+    Search a color name
+    <input type="search" class="h-11 rounded-lg border border-control bg-raised px-3 font-normal"
+           [value]="search()" (input)="type($any($event.target).value)" />
+  </label>
+
+  <div class="flex gap-2" role="group" aria-label="Number of colors">
+    @for (n of sizes; track n) {
+      <button type="button" class="h-11 flex-1 rounded-lg border border-control text-sm font-semibold"
+              [class]="size() === n ? 'bg-primary text-on-primary' : ''"
+              [attr.aria-pressed]="size() === n" (click)="filter(n)">{{ n ? n + ' colors' : 'All' }}</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+  }
+
+  @if (failed()) {
+    <p>Unable to load the combinations.</p>
+  } @else if (loading()) {
+    <p>Loading…</p>
+  } @else {
+    <p class="text-sm text-muted" role="status">{{ found().length }} combinations</p>
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      @for (combo of page(); track combo.id) {
+        <li class="flex flex-col gap-2 rounded-xl border border-line bg-raised p-3">
+          <p class="text-sm font-semibold">n. {{ combo.id }}</p>
+          <div class="grid grid-flow-col auto-cols-fr">
+            @for (c of combo.colors; track c.name) {
+              <span class="h-14" [style.background]="c.hex" [title]="c.name"></span>
+            }
+          </div>
+          <ul class="flex flex-col">
+            @for (c of combo.colors; track c.name) {
+              <li class="flex items-center gap-2 text-sm">
+                <span class="size-4 shrink-0 rounded border border-line" [style.background]="c.hex"></span>
+                @if (showNames()) {
+                  <span class="min-w-0 flex-1 truncate">{{ c.name }}</span>
+                }
+                <app-hex-code [hex]="c.hex" />
+              </li>
+            }
+          </ul>
+          <button type="button" class="h-11 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
+                  [disabled]="saved().includes(combo.id)" (click)="save(combo.id, combo.colors)">
+            {{ saved().includes(combo.id) ? 'Saved' : 'Save palette' }}
+          </button>
+        </li>
+      }
+    </ul>
+    @if (page().length < found().length) {
+      <button type="button" class="h-11 rounded-lg border border-control font-semibold" (click)="more()">Show more</button>
+    }
+  }
+</main>
+</div>

@@ -1,1 +1,43 @@
 <app-page-header heading="Contrast checker" />
+
+<div class="page-scroll">
+<main class="mx-auto grid w-full max-w-md items-start gap-5 p-5 md:max-w-3xl md:grid-cols-2">
+  <div class="flex min-w-0 flex-col gap-4">
+    @for (field of [{ id: 'text', label: 'Text color', hex: text() }, { id: 'background', label: 'Background color', hex: background() }]; track field.id) {
+      <fieldset class="flex min-w-0 flex-col gap-1">
+        <legend class="mb-1 text-sm font-semibold">{{ field.label }}</legend>
+        <div class="flex items-center gap-2">
+          <input type="color" class="size-11 shrink-0 cursor-pointer rounded-lg border border-control bg-raised"
+                 [attr.aria-label]="field.label + ' picker'" [value]="field.hex.toLowerCase()"
+                 (input)="set($any(field.id), $any($event.target).value)" />
+          <input class="h-11 min-w-0 flex-1 rounded-lg border border-control bg-raised px-3 font-mono" maxlength="7"
+                 [attr.aria-label]="field.label + ' HEX'" autocapitalize="characters" spellcheck="false"
+                 [value]="field.hex" (change)="set($any(field.id), $any($event.target).value)" />
+          <app-hex-code [hex]="field.hex" />
+        </div>
+      </fieldset>
+    }
+    <button type="button" class="h-11 rounded-lg border border-control text-sm font-semibold" (click)="swap()">
+      Swap colors
+    </button>
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-4">
+    <div class="flex flex-col gap-2 rounded-2xl border border-line p-4"
+         [style.background]="background()" [style.color]="text()">
+      <p class="text-2xl font-bold">Large text</p>
+      <p class="text-sm">Normal text: the quick brown fox jumps over the lazy dog.</p>
+    </div>
+
+    <p role="status"><span class="text-4xl font-bold">{{ shown() }}</span> <span class="text-muted">: 1</span></p>
+    <ul class="flex flex-col gap-1 text-sm">
+      @for (level of levels(); track level.label) {
+        <li class="flex justify-between gap-2 border-b border-line py-1">
+          <span>{{ level.label }} ({{ level.minimum }}:1)</span>
+          <span class="font-semibold" [class.text-danger]="!level.passed">{{ level.passed ? '✓ Pass' : '✗ Fail' }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</main>
+</div>

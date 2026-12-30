@@ -1,1 +1,40 @@
 <app-page-header heading="Harmonies" />
+
+<div class="page-scroll">
+<main class="mx-auto grid w-full max-w-md items-start gap-5 p-5 landscape:max-w-4xl landscape:grid-cols-2">
+  <div class="flex flex-col gap-4">
+    <app-color-wheel class="mx-auto block w-[min(16rem,70vw,55dvh)]"
+      [(hue)]="hue" [(saturation)]="saturation" [(value)]="value" />
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Brightness
+      <input type="range" min="0" max="1" step="0.01" class="h-11"
+             [value]="value()" (input)="value.set(+$any($event.target).value)" />
+    </label>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Harmony
+      <select class="h-11 rounded-lg border border-control bg-raised px-2 font-normal"
+              (change)="type.set($any($event.target).value)">
+        @for (h of harmonies; track h.id) {
+          <option [value]="h.id" [selected]="h.id === type()">{{ h.label }}</option>
+        }
+      </select>
+    </label>
+
+    <ul class="flex flex-col gap-2">
+      @for (hex of colors(); track $index) {
+        <li class="flex items-center gap-3">
+          <a class="h-11 flex-1 rounded-lg border border-line" [style.background]="hex"
+             [routerLink]="['/color', hex.slice(1)]" [attr.aria-label]="'See combinations of ' + hex"></a>
+          <app-hex-code [hex]="hex" />
+        </li>
+      }
+    </ul>
+
+    <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
+       routerLink="/palettes/new" [queryParams]="query()">Save as palette</a>
+  </div>
+</main>
+</div>

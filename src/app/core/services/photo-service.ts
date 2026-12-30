@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { DominantColor, dominantColors } from '../color/kmeans';
 
 export interface AnalyzedPhoto {
@@ -11,6 +11,9 @@ const SAMPLE_SIZE = 100; // longest side of the image used to find the colors
 
 @Injectable({ providedIn: 'root' })
 export class PhotoService {
+  // Last photo of the color search, kept while the user moves between pages
+  readonly searched = signal<AnalyzedPhoto | null>(null);
+
   async analyze(file: Blob): Promise<AnalyzedPhoto> {
     const image = await createImageBitmap(file); // applies the camera orientation
     try {
