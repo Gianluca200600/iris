@@ -1,1 +1,46 @@
-<app-page-header heading="Create outfit" />
+<app-page-header [heading]="id() ? 'Edit outfit' : 'New outfit'" />
+
+<div class="page-scroll">
+<main class="mx-auto w-full max-w-md p-5 md:max-w-5xl">
+  <form class="grid items-start gap-5 md:grid-cols-2" (submit)="save($event)">
+    <div class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Name
+        <input class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" maxlength="60" required
+               [value]="name()" (input)="name.set($any($event.target).value)" />
+      </label>
+      <app-outfit-score-card [garments]="selected()" />
+    </div>
+
+    <fieldset class="flex flex-col gap-3">
+      <legend class="mb-3 text-sm font-semibold">Garments ({{ selected().length }} selected)</legend>
+      @if (loading() && !error()) {
+        <p>Loading…</p>
+      } @else if (!loading()) {
+        <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+          @for (g of garments(); track g.id) {
+            @let chosen = selectedIds().includes(g.id);
+            <button type="button" class="flex cursor-pointer flex-col gap-1 rounded-xl border-2 p-1 text-left"
+                    [class]="chosen ? 'border-primary' : 'border-transparent'"
+                    [attr.aria-pressed]="chosen" (click)="toggle(g.id)">
+              <app-garment-thumb class="w-full" [garment]="g" />
+              <span class="truncate text-xs font-semibold">{{ chosen ? '✓ ' : '' }}{{ g.name }}</span>
+            </button>
+          } @empty {
+            <p class="col-span-full text-sm">
+              Your wardrobe is empty. <a class="font-semibold underline" routerLink="/wardrobe/new">Add a garment</a>
+            </p>
+          }
+        </div>
+      }
+    </fieldset>
+
+    @if (error()) {
+      <p role="alert" class="col-span-full text-sm text-danger">{{ error() }}</p>
+    }
+
+    <button class="col-span-full h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
+            [disabled]="!canSave()">Save outfit</button>
+  </form>
+</main>
+</div>

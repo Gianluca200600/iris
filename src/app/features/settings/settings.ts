@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { BackupService } from '../../../core/services/backup-service';
-import { SettingsService } from '../../../core/services/settings-service';
-import { PageHeader } from '../../../shared/page-header/page-header';
+import { BackupService } from '../../core/services/backup-service';
+import { SettingsService } from '../../core/services/settings-service';
+import { PageHeader } from '../../shared/page-header/page-header';
 
 @Component({
   selector: 'app-settings',

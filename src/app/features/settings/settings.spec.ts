@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BackupService } from '../../../core/services/backup-service';
+import { BackupService } from '../../core/services/backup-service';
 import { Settings } from './settings';
 
 describe('Settings', () => {

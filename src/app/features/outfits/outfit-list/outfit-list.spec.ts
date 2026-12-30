@@ -1,21 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { OutfitService } from '../../../core/services/outfit-service';
 import { OutfitList } from './outfit-list';
 
 describe('OutfitList', () => {
-  let component: OutfitList;
-  let fixture: ComponentFixture<OutfitList>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [OutfitList],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(OutfitList);
-    component = fixture.componentInstance;
+  it('shows a message when there are no outfits', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: OutfitService, useValue: { list: async () => [] } }],
+    });
+    const fixture = TestBed.createComponent(OutfitList);
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('No outfits yet.');
   });
 });

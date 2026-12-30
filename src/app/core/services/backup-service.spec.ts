@@ -37,4 +37,12 @@ describe('BackupService', () => {
     await expect(backup.import('{"app":"other"}')).rejects.toThrow('Invalid backup file');
     await expect(backup.import('not json')).rejects.toThrow('Invalid backup file');
   });
+
+  it('brings back a deleted item without removing it first', async () => {
+    database.query.mockResolvedValue([{ id: '1', deleted_at: 5 }]);
+    await backup.import(file);
+    const statements = database.transaction.mock.calls[0][0].map((s: { statement: string }) => s.statement);
+    expect(statements.join()).toContain('UPDATE palette');
+    expect(statements.join()).not.toContain('DELETE FROM palette WHERE');
+  });
 });

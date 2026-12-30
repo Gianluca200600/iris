@@ -1,21 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { OutfitService } from '../../../core/services/outfit-service';
 import { OutfitDetail } from './outfit-detail';
 
 describe('OutfitDetail', () => {
-  let component: OutfitDetail;
-  let fixture: ComponentFixture<OutfitDetail>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [OutfitDetail],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(OutfitDetail);
-    component = fixture.componentInstance;
+  it('tells when the outfit does not exist', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: OutfitService, useValue: { get: async () => undefined } }],
+    });
+    const fixture = TestBed.createComponent(OutfitDetail);
+    fixture.componentRef.setInput('id', 'missing');
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Outfit not found.');
   });
 });

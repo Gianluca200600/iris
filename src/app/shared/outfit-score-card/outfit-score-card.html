@@ -1,0 +1,37 @@
+<section class="flex flex-col gap-2 rounded-xl border border-line bg-raised p-4" aria-live="polite">
+  <h2 class="text-sm font-semibold">Outfit score</h2>
+  @if (garments().length < 2) {
+    <p class="text-sm text-muted">Choose at least two garments to get a score.</p>
+  } @else if (failed()) {
+    <p class="text-sm text-muted">Unable to compute the score.</p>
+  } @else if (result(); as r) {
+    <p><span class="text-4xl font-bold">{{ r.score }}</span> <span class="text-muted">/ 100</span></p>
+    @if (r.combination) {
+      <p class="text-sm text-muted">Closest combination of Sanzo Wada: {{ r.combination }}.</p>
+      <div class="flex h-6 overflow-hidden rounded-lg border border-line">
+        @for (c of r.colors; track c.name) {
+          <span class="flex-1" [style.background]="c.hex" [title]="c.name"></span>
+        }
+      </div>
+      @if (showNames()) {
+        <p class="text-xs text-muted">
+          @for (c of r.colors; track c.name; let last = $last) {
+            {{ c.name }}{{ last ? '' : ' · ' }}
+          }
+        </p>
+      }
+    } @else {
+      <p class="text-sm text-muted">One color with neutrals always works.</p>
+    }
+    @if (r.neutrals.length) {
+      <p class="flex flex-wrap items-center gap-1 text-xs text-muted">
+        Neutrals, which go with everything:
+        @for (hex of r.neutrals; track $index) {
+          <span class="size-4 rounded border border-line" [style.background]="hex" [title]="hex"></span>
+        }
+      </p>
+    }
+  } @else {
+    <p class="text-sm text-muted">Computing…</p>
+  }
+</section>

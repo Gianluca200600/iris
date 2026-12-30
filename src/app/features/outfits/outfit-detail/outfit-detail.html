@@ -1,1 +1,47 @@
 <app-page-header heading="Outfit" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5 md:max-w-2xl">
+  @if (outfit.error()) {
+    <p>Unable to load this outfit.</p>
+  } @else if (outfit.value(); as o) {
+    <h2 class="text-2xl font-bold">{{ o.name }}</h2>
+    <app-outfit-score-card [garments]="o.garments" />
+
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      @for (g of o.garments; track g.id) {
+        <li>
+          <a class="flex flex-col gap-1" [routerLink]="['/wardrobe', g.id]">
+            <app-garment-thumb [garment]="g" />
+            <span class="truncate text-sm font-semibold">{{ g.name }}</span>
+            <span class="text-xs capitalize text-muted">{{ g.category }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    <a class="flex h-11 items-center justify-center rounded-lg border border-control font-semibold"
+       [routerLink]="['/outfits', o.id, 'edit']">Edit</a>
+
+    @if (error()) {
+      <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+    }
+
+    @if (confirming()) {
+      <div class="flex gap-2">
+        <button type="button" class="h-11 flex-1 rounded-lg border border-control font-semibold"
+                (click)="confirming.set(false)">Cancel</button>
+        <button type="button" class="h-11 flex-1 rounded-lg bg-danger font-semibold text-on-danger"
+                (click)="remove()">Delete</button>
+      </div>
+    } @else {
+      <button type="button" class="h-11 rounded-lg font-semibold text-danger"
+              (click)="confirming.set(true)">Delete outfit</button>
+    }
+  } @else if (!outfit.isLoading()) {
+    <p>Outfit not found.</p>
+  } @else {
+    <p>Loading…</p>
+  }
+</main>
+</div>

@@ -1,5 +1,5 @@
 export const DB_NAME = 'iris';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 const PALETTE = `
 CREATE TABLE IF NOT EXISTS palette (
@@ -63,9 +63,29 @@ CREATE TABLE IF NOT EXISTS garment_photo (
 // JSON list of the merged and removed colors, needed to recompute the percentages
 const PHOTO_SHADES = 'ALTER TABLE garment_photo ADD COLUMN shades TEXT;';
 
+const OUTFIT = `
+CREATE TABLE IF NOT EXISTS outfit (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT,                 -- NULL = created without an account
+  name       TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  version    INTEGER               -- NULL = never synced
+);`;
+
+const OUTFIT_GARMENT = `
+CREATE TABLE IF NOT EXISTS outfit_garment (
+  outfit_id  TEXT NOT NULL REFERENCES outfit(id) ON DELETE CASCADE,
+  garment_id TEXT NOT NULL REFERENCES garment(id) ON DELETE CASCADE,
+  position   INTEGER NOT NULL CHECK (position >= 0),
+  PRIMARY KEY (outfit_id, garment_id)
+);`;
+
 export const MIGRATIONS = [
   { toVersion: 1, statements: [PALETTE, PALETTE_COLOR] },
   { toVersion: 2, statements: [GARMENT, GARMENT_COLOR] },
   { toVersion: 3, statements: [GARMENT_PHOTO] },
   { toVersion: 4, statements: [PHOTO_SHADES] },
+  { toVersion: 5, statements: [OUTFIT, OUTFIT_GARMENT] },
 ];

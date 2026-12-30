@@ -1,1 +1,36 @@
 <app-page-header heading="Outfits" />
+
+<div class="page-scroll">
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5 md:max-w-3xl lg:max-w-5xl">
+  <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
+     routerLink="/outfits/new">New outfit</a>
+
+  @if (outfits.error()) {
+    <p>Unable to load your outfits.</p>
+  } @else if (outfits.hasValue()) {
+    <ul class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      @for (o of outfits.value(); track o.id) {
+        <li>
+          <a class="flex flex-col gap-2 rounded-xl border border-line bg-raised p-3" [routerLink]="['/outfits', o.id]">
+            <span class="flex items-baseline justify-between gap-2">
+              <span class="truncate font-semibold">{{ o.name }}</span>
+              @if (o.score !== undefined) {
+                <span class="shrink-0 text-sm text-muted">{{ o.score }} / 100</span>
+              }
+            </span>
+            <span class="grid grid-cols-5 gap-2">
+              @for (g of o.garments.slice(0, 5); track g.id) {
+                <app-garment-thumb [garment]="g" />
+              }
+            </span>
+          </a>
+        </li>
+      } @empty {
+        <li class="col-span-full">No outfits yet.</li>
+      }
+    </ul>
+  } @else {
+    <p>Loading…</p>
+  }
+</main>
+</div>

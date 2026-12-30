@@ -15,6 +15,8 @@ export interface Backup {
   garment: Row[];
   garment_color: Row[];
   garment_photo?: Row[]; // missing in older backups
+  outfit: Row[];
+  outfit_garment: Row[];
 }
 
 // Only these columns are exported and imported
@@ -24,11 +26,14 @@ const TABLES = {
   palette_color: ['palette_id', 'position', 'hex', 'proportion'],
   garment_color: ['garment_id', 'position', 'hex', 'weight', 'source'],
   garment_photo: ['garment_id', 'data', 'shades'],
+  outfit: ['id', 'name', 'created_at', 'updated_at'],
+  outfit_garment: ['outfit_id', 'garment_id', 'position'],
 };
 
 const GROUPS = [
   { parent: 'palette', child: 'palette_color', key: 'palette_id' },
   { parent: 'garment', child: 'garment_color', key: 'garment_id' },
+  { parent: 'outfit', child: 'outfit_garment', key: 'outfit_id' },
 ] as const;
 
 @Injectable({ providedIn: 'root' })
@@ -50,6 +55,9 @@ export class BackupService {
       `SELECT ${TABLES.garment_photo.join(', ')} FROM garment_photo
        WHERE garment_id IN (SELECT id FROM garment WHERE deleted_at IS NULL)`,
     );
+    // No links to deleted garments
+    data['outfit_garment'] = data['outfit_garment'].filter(
+      (link) => data['garment'].some((g) => g['id'] === link['garment_id']));
     return { app: 'iris', format: 1, ...data } as Backup;
   }
 
@@ -76,6 +84,12 @@ export class BackupService {
     const statements: Statement[] = [];
     let added = 0;
 
+    // Garments that the outfits can refer to after the import
+    const garments = new Set([
+      ...(await this.database.query<Row>('SELECT id FROM garment')).map((row) => row['id']),
+      ...backup.garment.map((row) => row['id']),
+    ]);
+
     for (const { parent, child, key } of GROUPS) {
       const existing = new Map(
         (await this.database.query<Row>(`SELECT id, deleted_at FROM ${parent}`))
@@ -83,24 +97,27 @@ export class BackupService {
       );
       for (const item of backup[parent]) {
         const id = item['id'];
-        const colors = backup[child].filter((c) => c[key] === id);
+        const children = backup[child].filter(
+          (c) => c[key] === id && (child !== 'outfit_garment' || garments.has(c['garment_id'])));
         const known = existing.has(id);
-        if (colors.length === 0 || (known && existing.get(id) === null)) continue;
+        if (children.length === 0 || (known && existing.get(id) === null)) continue;
 
-        // A deleted item is replaced by the one in the backup
         if (known) {
+          // A deleted item comes back. It is updated rather than replaced,
+          // so that the outfits keep their links to it
           if (parent === 'garment') {
             statements.push({ statement: 'DELETE FROM garment_photo WHERE garment_id = ?', values: [id] });
           }
           statements.push(
             { statement: `DELETE FROM ${child} WHERE ${key} = ?`, values: [id] },
-            { statement: `DELETE FROM ${parent} WHERE id = ?`, values: [id] },
+            this.revive(parent, item),
           );
+        } else {
+          statements.push(this.insert(parent, item));
         }
-        statements.push(this.insert(parent, item));
-        for (const color of colors) {
-          const extra = child === 'garment_color' ? this.lab(color['hex'] as string) : {};
-          statements.push(this.insert(child, color, extra));
+        for (const row of children) {
+          const extra = child === 'garment_color' ? this.lab(row['hex'] as string) : {};
+          statements.push(this.insert(child, row, extra));
         }
         const photo = parent === 'garment'
           && backup.garment_photo?.find((p) => p['garment_id'] === id);
@@ -114,7 +131,7 @@ export class BackupService {
 
   async deleteAll(): Promise<void> {
     await this.database.transaction(
-      ['garment_photo', 'garment_color', 'garment', 'palette_color', 'palette']
+      ['outfit_garment', 'outfit', 'garment_photo', 'garment_color', 'garment', 'palette_color', 'palette']
         .map((table) => ({ statement: `DELETE FROM ${table}`, values: [] })),
     );
   }
@@ -138,9 +155,12 @@ export class BackupService {
       && (data.garment_photo === undefined || (Array.isArray(data.garment_photo)
         && data.garment_photo.every(
           (row) => String(row?.['data']).startsWith('data:image/jpeg;base64,')
-            && this.validShades(row['shades']))));
+            && this.validShades(row['shades']))))
+      && [data.outfit, data.outfit_garment].every((t) => t === undefined || Array.isArray(t))
+      && (data.outfit ?? []).every(
+        (row) => typeof row?.['id'] === 'string' && typeof row['name'] === 'string');
     if (!valid) throw invalid;
-    return data;
+    return { ...data, outfit: data.outfit ?? [], outfit_garment: data.outfit_garment ?? [] };
   }
 
   private validShades(value: unknown): boolean {
@@ -153,6 +173,15 @@ export class BackupService {
     } catch {
       return false;
     }
+  }
+
+  private revive(table: keyof typeof TABLES, row: Row): Statement {
+    const columns = TABLES[table].filter((c) => c !== 'id');
+    return {
+      statement: `UPDATE ${table} SET ${columns.map((c) => `${c} = ?`).join(', ')},
+        deleted_at = NULL WHERE id = ?`,
+      values: [...columns.map((c) => row[c] ?? null), row['id']],
+    };
   }
 
   private insert(table: keyof typeof TABLES, row: Row, extra: Row = {}): Statement {

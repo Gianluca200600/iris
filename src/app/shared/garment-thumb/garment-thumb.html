@@ -1,0 +1,6 @@
+@let g = garment();
+@if (g.photo) {
+  <img [src]="g.photo" alt="" class="size-full rounded-lg border border-line object-cover" />
+} @else {
+  <span class="block size-full rounded-lg border border-line" [style.background]="g.colors[0].hex"></span>
+}

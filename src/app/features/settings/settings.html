@@ -53,7 +53,7 @@
     <input #file type="file" accept=".json,application/json" class="hidden" (change)="importData(file)" />
 
     @if (confirming()) {
-      <p class="text-sm">This removes all garments and palettes. It cannot be undone.</p>
+      <p class="text-sm">This removes all garments, outfits and palettes. It cannot be undone.</p>
       <div class="flex gap-2">
         <button type="button" class="h-11 flex-1 rounded-lg border border-control font-semibold"
                 (click)="confirming.set(false)">Cancel</button>
