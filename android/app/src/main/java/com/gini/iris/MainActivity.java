@@ -1,4 +1,4 @@
-package com.tuonome.iris;
+package com.gini.iris;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

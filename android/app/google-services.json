@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "648087611567-skgi8fp3bc720eu0g4j30j83n4decpo0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gini.iris",
+            "certificate_hash": "f04600c51c2e4b602df859a1ab10ee11adc967e3"
+          }
+        },
+        {
           "client_id": "648087611567-dn27ojl6uhqi4nbj171haejhjqldu1c5.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -5,7 +5,10 @@ const config: CapacitorConfig = {
   appName: 'Iris',
   webDir: 'dist/iris/browser',
   plugins: {
-    FirebaseAuthentication: { skipNativeAuth: true, providers: ['google.com'] },
+    FirebaseAuthentication: { 
+      skipNativeAuth: true, 
+      providers: ['google.com'] 
+    },
   }
 };
 

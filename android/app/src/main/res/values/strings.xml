@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Iris</string>
     <string name="title_activity_main">Iris</string>
-    <string name="package_name">com.tuonome.iris</string>
-    <string name="custom_url_scheme">com.tuonome.iris</string>
+    <string name="package_name">com.gini.iris</string>
+    <string name="custom_url_scheme">com.gini.iris</string>
 </resources>
