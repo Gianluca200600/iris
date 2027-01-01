@@ -1,0 +1,51 @@
+@if (mode() === 'name') {
+  <div class="flex flex-col gap-2">
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Color name
+      <input type="search" autocomplete="off" placeholder="e.g. pink" [value]="name()"
+             (input)="name.set($any($event.target).value)"
+             class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+    </label>
+    <ul class="max-h-60 overflow-y-auto rounded-lg border border-line">
+      @for (c of matches(); track c.name) {
+        <li>
+          <button type="button" class="flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm"
+                  (click)="open(c.hex)">
+            <span class="size-6 shrink-0 rounded border border-line" [style.background]="c.hex"></span>
+            {{ c.name }}
+          </button>
+        </li>
+      } @empty {
+        <li class="p-3 text-sm text-muted">No color with this name.</li>
+      }
+    </ul>
+  </div>
+} @else {
+  <form class="flex flex-col gap-3" (submit)="submit($event)">
+    @if (mode() === 'hex') {
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        HEX code
+        <input autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7"
+               placeholder="#FF7A59" [value]="code()" (input)="code.set($any($event.target).value)"
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-mono font-normal" />
+      </label>
+    } @else {
+      <fieldset class="grid min-w-0 grid-cols-3 gap-2">
+        <legend class="mb-1 text-sm font-semibold">RGB values (0-255)</legend>
+        @for (channel of channels; track channel; let i = $index) {
+          <label class="flex min-w-0 items-center gap-1 text-sm font-semibold">
+            {{ channel }}
+            <input inputmode="numeric" autocomplete="off" maxlength="3" [value]="rgb()[i]"
+                   (input)="setChannel(i, $any($event.target).value)"
+                   class="h-11 w-full min-w-0 rounded-lg border border-control bg-raised px-2 font-mono font-normal" />
+          </label>
+        }
+      </fieldset>
+    }
+    <div class="flex items-center gap-3">
+      <div class="size-11 shrink-0 rounded-lg border border-line" [style.background]="typed()"></div>
+      <button class="h-11 flex-1 rounded-lg bg-primary font-semibold text-on-primary disabled:opacity-50"
+              [disabled]="!typed()">Search</button>
+    </div>
+  </form>
+}

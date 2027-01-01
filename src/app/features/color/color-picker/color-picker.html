@@ -19,8 +19,23 @@
 
   <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
      [routerLink]="['/color', hex().slice(1)]">See combinations</a>
-  <a class="flex h-11 items-center justify-center rounded-xl border border-control font-semibold"
-     routerLink="/photo">Search from a photo</a>
+
+  <div class="flex flex-col gap-2">
+    <p class="text-sm font-semibold">Search by</p>
+    <div class="grid grid-cols-4 gap-2">
+      <a class="flex h-11 items-center justify-center rounded-xl border border-control text-sm font-semibold"
+         routerLink="/photo">Photo</a>
+      @for (m of modes; track m.value) {
+        <button type="button" class="h-11 rounded-xl border border-control text-sm font-semibold"
+                [class]="search() === m.value ? 'bg-primary text-on-primary' : ''"
+                [attr.aria-expanded]="search() === m.value" (click)="toggle(m.value)">{{ m.label }}</button>
+      }
+    </div>
+  </div>
+
+  @if (search(); as mode) {
+    <app-color-search [mode]="mode" />
+  }
   </div>
 </main>
 </div>
