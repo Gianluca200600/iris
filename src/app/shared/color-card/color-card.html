@@ -1,0 +1,27 @@
+<div class="rounded-2xl border border-line bg-raised p-3">
+  <div class="flex items-center gap-3">
+    <div class="size-12 shrink-0 rounded-xl" [style.background]="hex()"></div>
+    <div class="min-w-0 flex-1">
+      @if (label()) {
+        <p class="text-xs text-muted">{{ label() }}</p>
+      }
+      @if (showNames() && exact(); as color) {
+        <p class="font-bold leading-tight">{{ color.name }}</p>
+      }
+    </div>
+    <app-hex-code class="shrink-0 rounded-xl [&>button]:text-center" [class]="codeClass()" [hex]="hex()" />
+  </div>
+
+  @if (suggestion(); as s) {
+    <div class="mt-2 flex items-center gap-2 border-t border-line pt-2">
+      <span class="size-6 shrink-0 rounded-lg border border-line" [style.background]="s.hex"></span>
+      <p class="min-w-0 flex-1 text-xs text-muted">
+        Closest Wada color
+        @if (showNames()) {
+          <span class="block text-sm font-semibold text-ink">{{ s.name }}</span>
+        }
+      </p>
+      <app-hex-code class="shrink-0 [&>button]:text-center" [hex]="s.hex" />
+    </div>
+  }
+</div>

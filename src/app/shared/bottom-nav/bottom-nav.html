@@ -1,7 +1,9 @@
-<nav class="flex gap-1 landscape:h-full landscape:flex-col landscape:justify-center landscape:border-r landscape:border-t-0 landscape:pl-[max(0.5rem,env(safe-area-inset-left))] border-t border-line bg-raised p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-  @for (tab of tabs; track tab.path) {
-    <a class="flex-1 rounded-lg px-1 py-3 landscape:flex-none landscape:px-3 text-center text-sm font-semibold text-muted"
-       [routerLink]="tab.path" routerLinkActive="!bg-primary !text-on-primary"
-       ariaCurrentWhenActive="page">{{ tab.label }}</a>
-  }
-</nav>
+@if (!home()) {
+  <nav class="flex gap-1 landscape:h-full landscape:flex-col landscape:justify-center landscape:border-r landscape:border-t-0 landscape:pl-[max(0.5rem,env(safe-area-inset-left))] border-t border-line bg-raised p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    @for (tab of tabs; track tab.path) {
+      <a class="flex-1 rounded-lg px-1 py-3 landscape:flex-none landscape:px-3 text-center text-sm font-semibold text-muted"
+         [routerLink]="tab.path" routerLinkActive="!bg-primary !text-on-primary"
+         ariaCurrentWhenActive="page">{{ tab.label }}</a>
+    }
+  </nav>
+}

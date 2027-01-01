@@ -1,20 +1,17 @@
-import { Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { SettingsService } from '../../core/services/settings-service';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-home-header',
+  imports: [Icon, RouterLink],
   templateUrl: './home-header.html',
   host: { class: 'block shrink-0' },
 })
 export class HomeHeader {
-  private router = inject(Router);
-
-  // Will come from the account once login is available
-  readonly userName = inject(SettingsService).userName;
-  readonly greeting = computed(() => (this.userName() ? `Hello, ${this.userName()}` : 'Hello!'));
-
-  openSettings() {
-    this.router.navigateByUrl('/settings');
-  }
+  protected readonly links = [
+    { path: '/palettes', label: 'Palettes', icon: 'palette' },
+    { path: '/wardrobe', label: 'Wardrobe', icon: 'hanger' },
+    { path: '/settings', label: 'Settings', icon: 'gear' },
+  ] as const;
 }

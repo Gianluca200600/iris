@@ -2,40 +2,51 @@
 
 <div class="page-scroll">
 <main class="mx-auto grid w-full max-w-md items-center gap-5 p-5 landscape:max-w-4xl landscape:grid-cols-2">
-  <app-color-wheel class="mx-auto block w-[min(18rem,70vw,60dvh)]"
-    [(hue)]="hue" [(saturation)]="saturation" [(value)]="value" />
+  <div class="relative mx-auto aspect-square w-[min(21rem,82vw,62dvh)] p-[6%]">
+    <svg viewBox="0 0 200 200" class="pointer-events-none absolute inset-0 text-control" aria-hidden="true">
+      @for (tick of ticks; track tick.angle) {
+        <line x1="100" x2="100" y1="1" [attr.y2]="tick.long ? 8 : 5" stroke="currentColor"
+              [attr.stroke-opacity]="tick.long ? 0.9 : 0.4" [attr.transform]="'rotate(' + tick.angle + ' 100 100)'" />
+      }
+    </svg>
+    <app-color-wheel class="block" [(hue)]="hue" [(saturation)]="saturation" [(value)]="value" />
+  </div>
 
   <div class="flex flex-col gap-5">
-  <label class="flex flex-col gap-1 text-sm font-semibold">
-    Brightness
-    <input type="range" min="0" max="1" step="0.01" class="h-11"
-      [value]="value()" (input)="value.set(+$any($event.target).value)" />
-  </label>
+    <label class="flex flex-col gap-1">
+      <span class="flex justify-between text-sm font-semibold">
+        Brightness <span class="text-muted">{{ (value() * 100).toFixed(0) }}%</span>
+      </span>
+      <input type="range" min="0" max="1" step="0.01" class="brightness h-11"
+             [value]="value()" (input)="value.set(+$any($event.target).value)" />
+    </label>
 
-  <div class="flex items-center gap-3">
-    <div class="size-12 rounded-lg border border-line" [style.background]="hex()"></div>
-    <app-hex-code [hex]="hex()" />
-  </div>
+    <app-color-card [hex]="hex()" />
 
-  <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
-     [routerLink]="['/color', hex().slice(1)]">See combinations</a>
-
-  <div class="flex flex-col gap-2">
-    <p class="text-sm font-semibold">Search by</p>
-    <div class="grid grid-cols-4 gap-2">
-      <a class="flex h-11 items-center justify-center rounded-xl border border-control text-sm font-semibold"
-         routerLink="/photo">Photo</a>
-      @for (m of modes; track m.value) {
-        <button type="button" class="h-11 rounded-xl border border-control text-sm font-semibold"
-                [class]="search() === m.value ? 'bg-primary text-on-primary' : ''"
-                [attr.aria-expanded]="search() === m.value" (click)="toggle(m.value)">{{ m.label }}</button>
-      }
-    </div>
-  </div>
-
-  @if (search(); as mode) {
-    <app-color-search [mode]="mode" />
-  }
+    <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
+       [routerLink]="['/color', hex().slice(1)]">See combinations</a>
   </div>
 </main>
 </div>
+
+<!-- Fixed at the bottom of the home page -->
+<nav aria-label="Search a color"
+     class="grid shrink-0 grid-cols-4 gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+  @let card = 'flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-raised text-xs font-semibold landscape:min-h-11 landscape:flex-row landscape:gap-2';
+  <a [class]="card" routerLink="/color" [queryParams]="{ search: 'name' }">
+    <span class="flex h-6 items-center text-lg text-primary" aria-hidden="true">Aa</span> Name
+  </a>
+  <a [class]="card" routerLink="/color" [queryParams]="{ search: 'hex' }">
+    <span class="flex h-6 items-center text-2xl text-primary" aria-hidden="true">#</span> HEX
+  </a>
+  <a [class]="card" routerLink="/color" [queryParams]="{ search: 'rgb' }">
+    <app-icon class="text-primary" name="rgb" /> RGB
+  </a>
+  <a [class]="card" routerLink="/photo">
+    <app-icon class="text-primary" name="image" /> Photo
+  </a>
+</nav>
+
+@if (mode(); as mode) {
+  <app-color-search [mode]="mode" (closed)="closeSearch()" />
+}

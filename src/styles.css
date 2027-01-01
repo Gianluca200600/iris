@@ -3,38 +3,35 @@
 /* The dark variant follows the .dark class set by ThemeService */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
-  Theme based on Sanzo Wada, combination 135:
-  Sulpher Yellow #f5ecc2, Cossack Green #437742, Salvia Blue #97acc8
-*/
+/* Neutral background, so that it does not interfere with the colors shown; rose accent */
 :root {
   color-scheme: light;
-  --surface: #fbf8ea;
-  --raised: #ffffff;
-  --ink: #1c2a1b;
-  --muted: #56634f;
-  --line: #e6dfbd;
-  --control: #7a8572;
-  --primary: #437742;
+  --surface: #f1ece4;
+  --raised: #fcfaf7;
+  --ink: #2a2521;
+  --muted: #6b625a;
+  --line: #e2dbd0;
+  --control: #857a6e;
+  --primary: #d46d7a;
   --on-primary: #ffffff;
-  --accent: #97acc8;
-  --on-accent: #14201f;
+  --accent: #d46d7a;
+  --on-accent: #ffffff;
   --danger: #a52a2a;
   --on-danger: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
-  --surface: #121a11;
-  --raised: #1b261a;
-  --ink: #f2efd9;
-  --muted: #aab5a0;
-  --line: #2e3b2b;
-  --control: #738270;
-  --primary: #f5ecc2;
-  --on-primary: #1c2a1b;
-  --accent: #97acc8;
-  --on-accent: #14201f;
+  --surface: #1b1816;
+  --raised: #272321;
+  --ink: #f3eee6;
+  --muted: #b3aaa0;
+  --line: #3a3430;
+  --control: #8a8077;
+  --primary: #d46d7a;
+  --on-primary: #1b1816;
+  --accent: #d46d7a;
+  --on-accent: #1b1816;
   --danger: #ff9d92;
   --on-danger: #2a0b08;
 }
@@ -59,6 +56,30 @@ input[type="range"] {
   accent-color: var(--primary);
 }
 
+/* Brightness slider: from black to light */
+input[type="range"].brightness {
+  appearance: none;
+  background: transparent;
+}
+
+.brightness::-webkit-slider-runnable-track {
+  height: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(to right, #000, #ede8e1);
+}
+
+.brightness::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.4375rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: var(--primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -80,4 +101,9 @@ router-outlet + * {
 
 .page-scroll::-webkit-scrollbar {
   display: none;
+}
+
+/* In the search bar the border of the bar already shows the focus */
+.search-bar input:focus-visible {
+  outline: none;
 }

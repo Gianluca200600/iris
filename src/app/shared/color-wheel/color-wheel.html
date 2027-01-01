@@ -6,6 +6,6 @@
      (keydown)="key($event)" (pointerdown)="start($event)" (pointermove)="move($event)">
   <div class="pointer-events-none absolute inset-0 rounded-full bg-black"
        [style.opacity]="1 - value()"></div>
-  <div class="pointer-events-none absolute size-5 -translate-1/2 rounded-full border-2 border-white shadow"
+  <div class="pointer-events-none absolute size-5 -translate-1/2 scale-150 rounded-full border-2 border-white shadow"
        [style.left.%]="position(cos)" [style.top.%]="position(sin)"></div>
 </div>

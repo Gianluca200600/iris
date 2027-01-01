@@ -1,13 +1,14 @@
-<app-page-header heading="Search from a photo" />
+<app-page-header tag="Search · Photo" />
 
 <div class="page-scroll">
-<main class="mx-auto flex w-full max-w-md flex-col gap-4 p-5 md:max-w-2xl">
-  <div class="flex gap-2">
-    <button type="button" class="h-12 flex-1 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
-            [disabled]="analyzing()" (click)="camera.click()">Take photo</button>
-    <button type="button" class="h-12 flex-1 rounded-xl border border-control font-semibold disabled:opacity-50"
-            [disabled]="analyzing()" (click)="gallery.click()">Choose photo</button>
+<main class="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-5 pt-2 landscape:max-w-4xl">
+  <div>
+    <h1 class="text-3xl font-bold">{{ result() ? 'Pick a color' : 'Search from a photo' }}</h1>
+    <p class="text-sm text-muted">
+      {{ result() ? 'Tap a swatch to see its code.' : 'Take or upload a photo to find the colors it contains.' }}
+    </p>
   </div>
+
   <input #camera type="file" accept="image/*" capture="environment" class="hidden" (change)="addPhoto(camera)" />
   <input #gallery type="file" accept="image/*" class="hidden" (change)="addPhoto(gallery)" />
 
@@ -18,24 +19,53 @@
     <p role="alert" class="text-sm text-danger">{{ error() }}</p>
   }
 
-  @if (result(); as r) {
-    <img [src]="r.photo" alt="Chosen photo" class="max-h-80 w-full rounded-2xl border border-line object-contain" />
-    <h2 class="text-sm font-semibold">Main colors</h2>
-    <p class="text-sm text-muted">Tap a color to see its combinations.</p>
-    <ul class="flex flex-col gap-2">
-      @for (c of r.colors; track $index) {
-        <li class="flex items-center gap-3">
-          <a class="h-11 flex-1 rounded-lg border border-line" [style.background]="c.hex"
-             [routerLink]="['/color', c.hex.slice(1)]" [attr.aria-label]="'See combinations of ' + c.hex"></a>
-          <app-hex-code [hex]="c.hex" />
-        </li>
-      }
-    </ul>
-    <button type="button" class="h-11 rounded-lg border border-control font-semibold"
-            (click)="picking.set(true)">Pick another point</button>
-    <a class="flex h-11 items-center justify-center rounded-lg border border-control font-semibold"
-       routerLink="/palettes/new" [queryParams]="paletteQuery()">Save as palette</a>
-  }
+  <div class="flex flex-col gap-4 landscape:grid landscape:grid-cols-2 landscape:items-start">
+    @if (result(); as r) {
+      <img [src]="r.photo" alt="Chosen photo" class="aspect-[4/5] max-h-[45dvh] w-full rounded-3xl object-cover landscape:max-h-[60dvh]" />
+
+      <div class="flex min-w-0 flex-col gap-3">
+        <h2 class="font-bold">Colors in the photo</h2>
+        <div class="flex gap-2">
+          @for (c of r.colors; track $index) {
+            <button type="button" class="h-14 flex-1 rounded-2xl" [style.background]="c.hex"
+                    [class]="selected() === c.hex ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''"
+                    [attr.aria-label]="'Select ' + c.hex" [attr.aria-pressed]="selected() === c.hex"
+                    (click)="select(c.hex)"></button>
+          }
+        </div>
+
+        <app-color-card label="Selected color" codeClass="bg-surface" [hex]="selected()" />
+
+        <a class="flex h-14 items-center justify-center gap-2 rounded-2xl bg-ink font-semibold text-surface"
+           [routerLink]="['/match', selected().slice(1)]"><app-icon name="hanger" /> Match my wardrobe</a>
+        <a class="flex h-12 items-center justify-center rounded-2xl bg-primary font-semibold text-on-primary"
+           [routerLink]="['/color', selected().slice(1)]">See combinations</a>
+
+        <div class="grid grid-cols-3 gap-2 text-sm font-semibold">
+          <button type="button" class="min-h-11 rounded-xl border border-control" (click)="picking.set(true)">Eyedropper</button>
+          <a class="flex min-h-11 items-center justify-center rounded-xl border border-control text-center"
+             routerLink="/palettes/new" [queryParams]="paletteQuery()">Save palette</a>
+          <button type="button" class="min-h-11 rounded-xl border border-control" (click)="clear()">New photo</button>
+        </div>
+      </div>
+    } @else {
+      <div class="flex aspect-[4/5] max-h-[45dvh] w-full flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-control text-muted landscape:max-h-[55dvh]">
+        <app-icon name="image" />
+        <p class="text-sm">Your photo will appear here</p>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button type="button" class="flex h-14 items-center gap-3 rounded-2xl bg-ink px-4 font-semibold text-surface disabled:opacity-50"
+                [disabled]="analyzing()" (click)="camera.click()">
+          <app-icon name="camera" /> <span class="flex-1 text-left">Take a photo</span> <app-icon name="chevron" />
+        </button>
+        <button type="button" class="flex h-14 items-center gap-3 rounded-2xl border border-line bg-raised px-4 font-semibold disabled:opacity-50"
+                [disabled]="analyzing()" (click)="gallery.click()">
+          <app-icon class="text-primary" name="image" /> <span class="flex-1 text-left">Upload from gallery</span> <app-icon name="chevron" />
+        </button>
+      </div>
+    }
+  </div>
 </main>
 </div>
 
@@ -43,7 +73,7 @@
   <div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-surface p-4"
        role="dialog" aria-modal="true" aria-label="Pick a color">
     <p class="text-sm">Drag on the photo and release to choose the color.</p>
-    <app-eyedropper [src]="r.photo" (picked)="open($event)" />
+    <app-eyedropper [src]="r.photo" (picked)="select($event)" />
     <button type="button" class="h-11 w-full max-w-md rounded-lg border border-control text-sm font-semibold"
             (click)="picking.set(false)">Cancel</button>
   </div>

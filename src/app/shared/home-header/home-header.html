@@ -1,13 +1,17 @@
-<header class="flex items-center gap-3 border-b border-line bg-raised px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-  <img src="logo.svg" alt="Iris" class="size-11 shrink-0 rounded-xl" />
-  <h1 class="min-w-0 flex-1 truncate text-xl font-bold">{{ greeting() }}</h1>
-  <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-ink/5"
-          aria-label="Settings" (click)="openSettings()">
-    <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8"
-         stroke-linecap="round" aria-hidden="true">
-      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-      <circle cx="16" cy="7" r="2" />
-      <circle cx="8" cy="17" r="2" />
-    </svg>
-  </button>
+<header class="flex items-center gap-2 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+  <img src="logo.svg" alt="" class="size-11 shrink-0" />
+  <h1 class="min-w-0 flex-1 text-2xl font-bold">Iris</h1>
+  <nav class="flex gap-1" aria-label="Main">
+    @for (link of links; track link.path) {
+      <a class="flex size-11 items-center justify-center rounded-full border border-line bg-raised"
+         [routerLink]="link.path" [attr.aria-label]="link.label">
+        <app-icon [name]="link.icon" />
+      </a>
+    }
+    <!-- Signed out users are sent to the login page by the route guard -->
+    <a class="flex size-11 items-center justify-center rounded-full bg-primary text-on-primary"
+       routerLink="/account" aria-label="Account">
+      <app-icon name="user" />
+    </a>
+  </nav>
 </header>

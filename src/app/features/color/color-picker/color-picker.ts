@@ -1,36 +1,43 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { ColorService } from '../../../core/services/color-service';
+import { ColorCard } from '../../../shared/color-card/color-card';
 import { ColorSearch, SearchMode } from '../../../shared/color-search/color-search';
 import { ColorWheel } from '../../../shared/color-wheel/color-wheel';
-
 import { HomeHeader } from '../../../shared/home-header/home-header';
+import { Icon } from '../../../shared/icon/icon';
 
-import { HexCode } from '../../../shared/hex-code/hex-code';
+const MODES: readonly string[] = ['name', 'hex', 'rgb'];
 
 @Component({
   selector: 'app-color-picker',
-  imports: [HexCode, HomeHeader, ColorSearch, ColorWheel, RouterLink],
+  imports: [ColorCard, ColorSearch, ColorWheel, HomeHeader, Icon, RouterLink],
   templateUrl: './color-picker.html',
 })
 export class ColorPicker {
   private color = inject(ColorService);
+  private router = inject(Router);
+  private location = inject(Location);
 
   readonly hue = this.color.hue;
   readonly saturation = this.color.saturation;
   readonly value = this.color.value;
   readonly hex = this.color.hex;
 
-  protected readonly modes: { value: SearchMode; label: string }[] = [
-    { value: 'name', label: 'Name' },
-    { value: 'hex', label: 'HEX' },
-    { value: 'rgb', label: 'RGB' },
-  ];
-  // The open search form, if any
-  readonly search = signal<SearchMode | null>(null);
+  // From the query parameter: the Android back button closes the search
+  readonly search = input<string>();
+  readonly mode = computed(() =>
+    MODES.includes(this.search() ?? '') ? (this.search() as SearchMode) : null);
 
-  // A second tap on the same button closes the form
-  protected toggle(mode: SearchMode) {
-    this.search.update((open) => (open === mode ? null : mode));
+  // One tick every 5 degrees around the wheel, longer every 30
+  protected readonly ticks = Array.from({ length: 72 }, (_, i) => ({
+    angle: i * 5, long: i % 6 === 0,
+  }));
+
+  closeSearch() {
+    // 1 means the app opened directly on the search
+    if ((history.state?.navigationId ?? 1) > 1) this.location.back();
+    else this.router.navigateByUrl('/color', { replaceUrl: true });
   }
 }

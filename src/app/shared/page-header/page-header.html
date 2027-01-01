@@ -1,7 +1,18 @@
-<header class="flex items-center gap-2 border-b border-line bg-raised px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-  @if (back()) {
-    <button type="button" class="size-11 rounded-full text-2xl" aria-label="Back"
-            (click)="goBack()">←</button>
-  }
-  <h1 class="flex min-h-11 items-center px-2 text-xl font-bold">{{ heading() }}</h1>
-</header>
+@if (tag(); as tag) {
+  <!-- Brand style: the title is part of the page -->
+  <header class="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-raised"
+            aria-label="Back" (click)="goBack()"><app-icon name="back" /></button>
+    <img src="logo.svg" alt="" class="size-11 shrink-0" />
+    <span class="text-2xl font-bold">Iris</span>
+    <span class="ml-auto min-w-0 truncate text-xs font-bold uppercase tracking-wider text-primary">{{ tag }}</span>
+  </header>
+} @else {
+  <header class="flex items-center gap-2 border-b border-line bg-raised px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+    @if (back()) {
+      <button type="button" class="flex size-11 items-center justify-center rounded-full" aria-label="Back"
+              (click)="goBack()"><app-icon name="back" /></button>
+    }
+    <h1 class="flex min-h-11 items-center px-2 text-xl font-bold">{{ heading() }}</h1>
+  </header>
+}
