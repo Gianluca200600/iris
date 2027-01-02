@@ -15,10 +15,11 @@ import { ColorWheel } from '../../../shared/color-wheel/color-wheel';
 import { Eyedropper } from '../../../shared/eyedropper/eyedropper';
 import { HexCode } from '../../../shared/hex-code/hex-code';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { PhotoCropper } from '../../../shared/photo-cropper/photo-cropper';
 
 @Component({
   selector: 'app-garment-edit',
-  imports: [ColorScore, ColorWheel, Eyedropper, HexCode, PageHeader, TitleCasePipe],
+  imports: [ColorScore, ColorWheel, Eyedropper, HexCode, PageHeader, PhotoCropper, TitleCasePipe],
   templateUrl: './garment-edit.html',
 })
 export class GarmentEdit implements OnInit {
@@ -49,6 +50,7 @@ export class GarmentEdit implements OnInit {
   // undefined: not changed, null: removed
   readonly photo = signal<string | null | undefined>(undefined);
   readonly analyzing = signal(false);
+  readonly cropping = signal<ImageBitmap | null>(null); // photo waiting to be cut
 
   // Index of the color being picked on the photo, 'new' to add one, null when closed
   readonly picking = signal<number | 'new' | null>(null);
@@ -90,13 +92,29 @@ export class GarmentEdit implements OnInit {
     const file = input.files?.[0];
     input.value = ''; // allow choosing the same file again
     if (!file) return;
-    this.analyzing.set(true);
-    this.error.set('');
-    try {
-      const { photo, colors } = await this.photos.analyze(file);
+    await this.read(async () => this.cropping.set(await this.photos.open(file)));
+  }
+
+  async usePhoto(square: Blob) {
+    this.cancelCrop();
+    await this.read(async () => {
+      const { photo, colors } = await this.photos.analyze(square);
       this.resetEditing();
       this.photo.set(photo);
       this.colors.set(colors.map((c) => ({ ...c, source: 'auto' as const })));
+    });
+  }
+
+  cancelCrop() {
+    this.cropping()?.close(); // frees the memory of the whole photo
+    this.cropping.set(null);
+  }
+
+  private async read(action: () => Promise<void>) {
+    this.analyzing.set(true);
+    this.error.set('');
+    try {
+      await action();
     } catch (error) {
       console.error(error);
       this.error.set('Unable to read this photo.');

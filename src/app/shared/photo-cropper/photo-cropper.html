@@ -1,0 +1,26 @@
+<div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-surface p-4"
+     role="dialog" aria-modal="true" aria-label="Crop the photo" (keydown.escape)="cancelled.emit()">
+  <p class="text-center text-sm">Drag to move, pinch to zoom.</p>
+
+  <!-- The square fits both the width and the height left by the controls -->
+  <div class="relative aspect-square w-[min(100%,28rem,calc(100dvh-12rem))] overflow-hidden rounded-3xl">
+    <canvas #canvas width="800" height="800" tabindex="0" aria-label="Photo to crop. Use the arrows to move it."
+            class="size-full cursor-move touch-none select-none"
+            (pointerdown)="down($event)" (pointermove)="move($event)"
+            (pointerup)="up($event)" (pointercancel)="up($event)"
+            (wheel)="wheel($event)" (keydown)="key($event)"></canvas>
+  </div>
+
+  <label class="flex w-full max-w-md items-center gap-3 text-sm font-semibold">
+    Zoom
+    <input type="range" min="1" [max]="maxZoom" step="0.01" [value]="crop().zoom"
+           (input)="zoomTo(+$any($event.target).value)" class="h-11 min-w-0 flex-1 accent-primary" />
+  </label>
+
+  <div class="flex w-full max-w-md gap-2">
+    <button type="button" class="h-12 flex-1 rounded-2xl border border-control font-semibold"
+            (click)="cancelled.emit()">Cancel</button>
+    <button type="button" class="h-12 flex-1 rounded-2xl bg-primary font-semibold text-on-primary"
+            (click)="confirm()">Use photo</button>
+  </div>
+</div>

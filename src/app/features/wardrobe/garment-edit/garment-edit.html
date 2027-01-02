@@ -130,3 +130,7 @@
             (click)="picking.set(null)">Cancel</button>
   </div>
 }
+
+@if (cropping(); as image) {
+  <app-photo-cropper [image]="image" (cropped)="usePhoto($event)" (cancelled)="cancelCrop()" />
+}

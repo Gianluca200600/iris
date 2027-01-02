@@ -5,10 +5,11 @@ import { ColorCard } from '../../../shared/color-card/color-card';
 import { Eyedropper } from '../../../shared/eyedropper/eyedropper';
 import { Icon } from '../../../shared/icon/icon';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { PhotoCropper } from '../../../shared/photo-cropper/photo-cropper';
 
 @Component({
   selector: 'app-photo-search',
-  imports: [ColorCard, Eyedropper, Icon, PageHeader, RouterLink],
+  imports: [ColorCard, Eyedropper, Icon, PageHeader, PhotoCropper, RouterLink],
   templateUrl: './photo-search.html',
 })
 export class PhotoSearch {
@@ -17,6 +18,7 @@ export class PhotoSearch {
   readonly result = this.photos.searched;
   readonly analyzing = signal(false);
   readonly picking = signal(false);
+  readonly cropping = signal<ImageBitmap | null>(null); // photo waiting to be cut
   readonly error = signal('');
 
   // The tapped swatch, or the color taken with the eyedropper
@@ -27,11 +29,27 @@ export class PhotoSearch {
     const file = input.files?.[0];
     input.value = ''; // allow choosing the same file again
     if (!file) return;
+    await this.read(async () => this.cropping.set(await this.photos.open(file)));
+  }
+
+  async usePhoto(square: Blob) {
+    this.cancelCrop();
+    await this.read(async () => {
+      this.result.set(await this.photos.analyze(square));
+      this.chosen.set(null);
+    });
+  }
+
+  cancelCrop() {
+    this.cropping()?.close(); // frees the memory of the whole photo
+    this.cropping.set(null);
+  }
+
+  private async read(action: () => Promise<void>) {
     this.analyzing.set(true);
     this.error.set('');
     try {
-      this.result.set(await this.photos.analyze(file));
-      this.chosen.set(null);
+      await action();
     } catch (error) {
       console.error(error);
       this.error.set('Unable to read this photo.');

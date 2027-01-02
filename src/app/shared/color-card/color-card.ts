@@ -5,6 +5,16 @@ import { SettingsService } from '../../core/services/settings-service';
 import { WadaService } from '../../core/services/wada-service';
 import { HexCode } from '../hex-code/hex-code';
 
+// How far two colors look, from their CIEDE2000 distance as shown (one decimal)
+export function closeness(distance: number): string {
+  const d = Math.round(distance * 10) / 10;
+  if (d < 1) return 'Virtually identical';
+  if (d < 4) return 'Very close';
+  if (d < 8) return 'Close';
+  if (d < 13) return 'Similar';
+  return 'Distant';
+}
+
 // The selected color with its code. It has a name only if it is a Wada color;
 // otherwise it is linked to the closest Wada color, with their distance
 @Component({
@@ -14,6 +24,7 @@ import { HexCode } from '../hex-code/hex-code';
   host: { class: 'block' },
 })
 export class ColorCard {
+  protected readonly closeness = closeness;
   private wada = inject(WadaService);
   protected showNames = inject(SettingsService).showColorNames;
 

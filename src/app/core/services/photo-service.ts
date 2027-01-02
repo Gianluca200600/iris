@@ -17,6 +17,15 @@ export class PhotoService {
   // Last photo of the color search, kept while the user moves between pages
   readonly searched = signal<AnalyzedPhoto | null>(null);
 
+  // The whole photo, to choose the part to keep
+  async open(file: Blob): Promise<ImageBitmap> {
+    try {
+      return await createImageBitmap(file); // applies the camera orientation
+    } finally {
+      await this.captures.clear(); // the shot is removed even if the crop is cancelled
+    }
+  }
+
   async analyze(file: Blob): Promise<AnalyzedPhoto> {
     try {
       return await this.read(file);
