@@ -10,6 +10,7 @@ import { CATEGORIES, Category, GarmentColor, MATERIALS, Material, Shade } from '
 import { ColorService } from '../../../core/services/color-service';
 import { PhotoService } from '../../../core/services/photo-service';
 import { WardrobeService } from '../../../core/services/wardrobe-service';
+import { BackClose } from '../../../shared/back-close/back-close';
 import { ColorScore } from '../../../shared/color-score/color-score';
 import { ColorWheel } from '../../../shared/color-wheel/color-wheel';
 import { Eyedropper } from '../../../shared/eyedropper/eyedropper';
@@ -19,7 +20,7 @@ import { PhotoCropper } from '../../../shared/photo-cropper/photo-cropper';
 
 @Component({
   selector: 'app-garment-edit',
-  imports: [ColorScore, ColorWheel, Eyedropper, HexCode, PageHeader, PhotoCropper, TitleCasePipe],
+  imports: [BackClose, ColorScore, ColorWheel, Eyedropper, HexCode, PageHeader, PhotoCropper, TitleCasePipe],
   templateUrl: './garment-edit.html',
 })
 export class GarmentEdit implements OnInit {

@@ -2,12 +2,14 @@ import {
   afterNextRender, Component, ElementRef, input, output, signal, viewChild,
 } from '@angular/core';
 import { centerCrop, Crop, cropSide, MAX_ZOOM, transformCrop } from '../../core/photo/crop';
+import { BackClose } from '../back-close/back-close';
 
 const OUTPUT_SIZE = 800; // side of the cut photo
 
 // Full screen choice of a square: drag to move, pinch, wheel or slider to zoom
 @Component({
   selector: 'app-photo-cropper',
+  imports: [BackClose],
   templateUrl: './photo-cropper.html',
 })
 export class PhotoCropper {

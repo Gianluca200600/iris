@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PhotoService } from '../../../core/services/photo-service';
+import { BackClose } from '../../../shared/back-close/back-close';
 import { ColorCard } from '../../../shared/color-card/color-card';
 import { Eyedropper } from '../../../shared/eyedropper/eyedropper';
 import { Icon } from '../../../shared/icon/icon';
@@ -9,7 +10,7 @@ import { PhotoCropper } from '../../../shared/photo-cropper/photo-cropper';
 
 @Component({
   selector: 'app-photo-search',
-  imports: [ColorCard, Eyedropper, Icon, PageHeader, PhotoCropper, RouterLink],
+  imports: [BackClose, ColorCard, Eyedropper, Icon, PageHeader, PhotoCropper, RouterLink],
   templateUrl: './photo-search.html',
 })
 export class PhotoSearch {

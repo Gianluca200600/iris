@@ -2,12 +2,13 @@ import {
   afterNextRender, Component, computed, ElementRef, input, output, viewChild,
 } from '@angular/core';
 import { closeness, LEVELS } from '../../core/color/closeness';
+import { BackClose } from '../back-close/back-close';
 import { Icon } from '../icon/icon';
 
 // Explains the distance between a color and the closest Wada color
 @Component({
   selector: 'app-distance-info',
-  imports: [Icon],
+  imports: [BackClose, Icon],
   templateUrl: './distance-info.html',
 })
 export class DistanceInfo {

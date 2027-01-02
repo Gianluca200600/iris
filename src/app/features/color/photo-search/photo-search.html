@@ -35,7 +35,7 @@
       <img [src]="r.photo" alt="Chosen photo" class="mx-auto aspect-square w-full max-w-[45dvh] rounded-3xl object-contain landscape:max-w-[60dvh]" />
 
       <div class="flex min-w-0 flex-col gap-3">
-        <h2 class="font-bold">Main colors in the photo</h2>
+        <h2 class="font-bold">Colors in the photo</h2>
         <div class="flex gap-2">
           @for (c of r.colors; track $index) {
             <button type="button" class="h-14 flex-1 rounded-2xl" [style.background]="c.hex"
@@ -76,7 +76,7 @@
 
 @if (picking() && result(); as r) {
   <div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-surface p-4"
-       role="dialog" aria-modal="true" aria-label="Pick a color">
+       role="dialog" aria-modal="true" aria-label="Pick a color" (appBackClose)="picking.set(false)">
     <p class="text-sm">Drag on the photo and release to choose the color.</p>
     <app-eyedropper [src]="r.photo" (picked)="select($event)" />
     <button type="button" class="h-11 w-full max-w-md rounded-lg border border-control text-sm font-semibold"
