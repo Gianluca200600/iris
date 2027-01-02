@@ -4,7 +4,7 @@ export type IconName =
   | 'palette' | 'hanger' | 'gear' | 'user' | 'rgb' | 'image' | 'camera'
   | 'search' | 'close' | 'back' | 'chevron' | 'eyedropper' | 'save' | 'new-photo';
 
-// Line icons of the app; they take the color of the text around them
+// Solid icons of the app; they take the color of the text around them
 @Component({
   selector: 'app-icon',
   templateUrl: './icon.html',
