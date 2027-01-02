@@ -1,0 +1,75 @@
+<div class="rounded-2xl border border-line bg-raised p-3">
+  <div class="flex items-center gap-3">
+    <div class="min-w-0 flex-1">
+      <p class="font-bold">Sync photos</p>
+      <p class="text-xs text-muted">
+        {{ keys.enabled() ? 'On. Photos are encrypted on this device.' : 'Off. Photos stay on this device.' }}
+      </p>
+    </div>
+    @if (step() === 'closed') {
+      <button type="button" class="h-11 shrink-0 rounded-xl border border-control px-4 text-sm font-semibold disabled:opacity-50"
+              [disabled]="busy()" (click)="keys.enabled() ? step.set('off') : open()">
+        {{ keys.enabled() ? 'Turn off' : 'Turn on' }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (step() === 'create' || step() === 'unlock') {
+  <form class="flex flex-col gap-3" (submit)="submit($event, password.value, repeated())">
+    <p class="text-sm">
+      @if (step() === 'create') {
+        Choose a photo password. Your photos are encrypted with it, so nobody else can see them,
+        not even us. <b>If you lose it, we cannot recover it.</b>
+      } @else {
+        Enter the photo password you chose.
+      }
+    </p>
+    <label class="flex flex-col gap-1 text-sm font-semibold">
+      Photo password
+      <input #password type="password" minlength="8" required
+             [attr.autocomplete]="step() === 'create' ? 'new-password' : 'current-password'"
+             class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+    </label>
+    @if (step() === 'create') {
+      <label class="flex flex-col gap-1 text-sm font-semibold">
+        Repeat photo password
+        <input type="password" [value]="repeated()" (input)="repeated.set($any($event.target).value)" autocomplete="new-password" minlength="8" required
+               class="h-11 rounded-lg border border-control bg-raised px-3 font-normal" />
+      </label>
+    }
+    <div class="flex gap-2">
+      <button type="button" class="h-11 flex-1 rounded-lg border border-control font-semibold"
+              (click)="step.set('closed')">Cancel</button>
+      <button class="h-11 flex-1 rounded-lg bg-primary font-semibold text-on-primary disabled:opacity-50"
+              [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Turn on' }}</button>
+    </div>
+    @if (step() === 'unlock') {
+      <button type="button" class="min-h-11 text-sm font-semibold underline"
+              (click)="step.set('forgot')">Forgot the photo password?</button>
+    }
+  </form>
+}
+
+@if (step() === 'forgot') {
+  <p class="text-sm">
+    The online photos will be removed and you will choose a new password.
+    Photos saved on your devices are not touched.
+  </p>
+  <button type="button" class="h-11 rounded-lg bg-danger font-semibold text-on-danger disabled:opacity-50"
+          [disabled]="busy()" (click)="startOver()">Remove online photos</button>
+  <button type="button" class="h-11 text-sm font-semibold underline" (click)="step.set('closed')">Cancel</button>
+}
+
+@if (step() === 'off') {
+  <p class="text-sm font-semibold">What should happen to the online photos?</p>
+  <button type="button" class="h-11 rounded-lg border border-control font-semibold"
+          [disabled]="busy()" (click)="turnOff(false)">Keep them, stop on this device</button>
+  <button type="button" class="h-11 rounded-lg bg-danger font-semibold text-on-danger disabled:opacity-50"
+          [disabled]="busy()" (click)="turnOff(true)">Delete the online photos</button>
+  <button type="button" class="h-11 text-sm font-semibold underline" (click)="step.set('closed')">Cancel</button>
+}
+
+@if (error()) {
+  <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+}

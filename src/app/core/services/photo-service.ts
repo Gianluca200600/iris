@@ -1,5 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { DominantColor, dominantColors } from '../color/kmeans';
+import { CaptureFilesService } from './capture-files-service';
 
 export interface AnalyzedPhoto {
   photo: string; // JPEG data URL, small enough to be stored in the database
@@ -11,10 +12,20 @@ const SAMPLE_SIZE = 100; // longest side of the image used to find the colors
 
 @Injectable({ providedIn: 'root' })
 export class PhotoService {
+  private captures = inject(CaptureFilesService);
+
   // Last photo of the color search, kept while the user moves between pages
   readonly searched = signal<AnalyzedPhoto | null>(null);
 
   async analyze(file: Blob): Promise<AnalyzedPhoto> {
+    try {
+      return await this.read(file);
+    } finally {
+      await this.captures.clear(); // what is needed is now in memory
+    }
+  }
+
+  private async read(file: Blob): Promise<AnalyzedPhoto> {
     const image = await createImageBitmap(file); // applies the camera orientation
     try {
       const photo = this.draw(image, PHOTO_SIZE).canvas.toDataURL('image/jpeg', 0.8);

@@ -54,8 +54,26 @@ export class ColorSearch {
     return this.mode() === 'hex' ? parseHex(this.code()) : parseRgb(r, g, b);
   });
 
-  protected setChannel(index: number, value: string) {
+  // Keeps the digits and moves to the next empty field when this one is complete
+  protected typeChannel(index: number, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.replace(/\D/g, '').slice(0, 3);
+    // A space, comma or dot closes a short value, such as 12
+    const separator = /\d[ ,.]$/.test(input.value);
+    input.value = value;
     this.rgb.update((rgb) => rgb.map((old, i) => (i === index ? value : old)));
+
+    if ((event as InputEvent).inputType?.startsWith('delete')) return;
+    // Complete: no other digit would give a value up to 255
+    const full = value !== '' && (value.length === 3 || value === '0' || Number(value) * 10 > 255);
+    if (full || separator) this.focusNextEmpty(input, index);
+  }
+
+  // After blue it starts again from red
+  private focusNextEmpty(input: HTMLInputElement, index: number) {
+    const inputs = input.form!.querySelectorAll<HTMLInputElement>('input[data-channel]');
+    const next = [1, 2].map((step) => (index + step) % 3).find((i) => this.rgb()[i] === '');
+    if (next !== undefined) inputs[next].focus();
   }
 
   // A tap outside the search closes it. It must not return false, which

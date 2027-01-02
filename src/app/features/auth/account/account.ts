@@ -3,18 +3,21 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { authMessage, AuthService } from '../../../core/services/auth-service';
 import { BackupService } from '../../../core/services/backup-service';
+import { PhotoKeyService } from '../../../core/services/photo-key-service';
 import { SyncService } from '../../../core/services/sync-service';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { PhotoSync } from '../../../shared/photo-sync/photo-sync';
 
 @Component({
   selector: 'app-account',
-  imports: [DatePipe, PageHeader],
+  imports: [DatePipe, PageHeader, PhotoSync],
   templateUrl: './account.html',
 })
 export class Account {
   protected auth = inject(AuthService);
   private backup = inject(BackupService);
   protected sync = inject(SyncService);
+  private photoKeys = inject(PhotoKeyService);
   private router = inject(Router);
 
   // Which confirmation is open
@@ -30,6 +33,9 @@ export class Account {
         this.error.set('Sync failed, so the data was not deleted. Check your connection.');
         return;
       }
+      // The photo key does not stay on the device after leaving the account
+      const uid = this.auth.user()?.uid;
+      if (uid) await this.photoKeys.forget(uid);
       await this.auth.logout();
       if (deleteData) await this.backup.deleteAll();
       await this.router.navigateByUrl('/settings', { replaceUrl: true });
@@ -51,6 +57,7 @@ export class Account {
     await this.run(async () => {
       const uid = this.auth.user()!.uid;
       await this.auth.deleteAccount(password, () => this.sync.forget(uid));
+      await this.photoKeys.forget(uid);
       await this.router.navigateByUrl('/settings', { replaceUrl: true });
     });
   }

@@ -1,5 +1,5 @@
 export const DB_NAME = 'iris';
-export const DB_VERSION = 6;
+export const DB_VERSION = 7;
 
 const PALETTE = `
 CREATE TABLE IF NOT EXISTS palette (
@@ -89,6 +89,9 @@ CREATE TABLE IF NOT EXISTS sync_state (
   cursor  INTEGER NOT NULL
 );`;
 
+// Photos used to be online unencrypted: sending the garments again removes them
+const RESEND_GARMENTS = 'UPDATE garment SET version = NULL WHERE version IS NOT NULL;';
+
 export const MIGRATIONS = [
   { toVersion: 1, statements: [PALETTE, PALETTE_COLOR] },
   { toVersion: 2, statements: [GARMENT, GARMENT_COLOR] },
@@ -96,4 +99,5 @@ export const MIGRATIONS = [
   { toVersion: 4, statements: [PHOTO_SHADES] },
   { toVersion: 5, statements: [OUTFIT, OUTFIT_GARMENT] },
   { toVersion: 6, statements: [SYNC_STATE] },
+  { toVersion: 7, statements: [RESEND_GARMENTS] },
 ];

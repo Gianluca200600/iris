@@ -21,6 +21,8 @@
     <button type="button" class="h-11 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"
             [disabled]="sync.status() === 'syncing'" (click)="sync.sync()">Sync now</button>
 
+    <app-photo-sync [uid]="user.uid" />
+
     @if (user.provider === 'password' && !user.verified) {
       <p class="text-sm">Your email address is not confirmed yet. Use the link we sent you.</p>
       <button type="button" class="h-11 rounded-lg border border-control text-sm font-semibold disabled:opacity-50"

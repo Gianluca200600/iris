@@ -1,7 +1,10 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { hexToLab } from '../color/conversions';
+import { decrypt, encrypt } from '../crypto/photo-crypto';
 import { AuthService } from './auth-service';
 import { DatabaseService, Statement } from './database-service';
+import { PhotoKey } from './key-store-service';
+import { PhotoKeyService } from './photo-key-service';
 import { Collection, RemoteDoc, RemoteStorageService } from './remote-storage-service';
 
 type Row = Record<string, any>;
@@ -17,6 +20,8 @@ const TABLES: { table: 'palette' | 'garment' | 'outfit'; name: Collection }[] = 
   { table: 'outfit', name: 'outfits' },
 ];
 
+type Table = keyof typeof COLUMNS;
+
 const COLUMNS = {
   palette: ['name', 'wada_volume', 'wada_id', 'created_at', 'updated_at'],
   garment: ['name', 'category', 'material', 'created_at', 'updated_at', 'archived_at'],
@@ -28,6 +33,7 @@ export class SyncService {
   private auth = inject(AuthService);
   private database = inject(DatabaseService);
   private remote = inject(RemoteStorageService);
+  private photoKeys = inject(PhotoKeyService);
 
   readonly status = signal<'idle' | 'syncing' | 'error'>('idle');
   readonly lastSync = signal<number | null>(null);
@@ -68,8 +74,9 @@ export class SyncService {
           this.again = false;
           await this.claim(uid);
           // Download first, so that a deletion is known before sending
-          await this.pull(uid);
-          await this.push(uid);
+          const key = await this.photoKeys.current(uid);
+          await this.pull(uid, key);
+          await this.push(uid, key);
         } while (this.again);
         this.lastSync.set(Date.now());
         this.status.set('idle');
@@ -106,7 +113,7 @@ export class SyncService {
     })), true);
   }
 
-  private async pull(uid: string): Promise<void> {
+  private async pull(uid: string, key?: PhotoKey): Promise<void> {
     const [state] = await this.database.query<Row>(
       'SELECT cursor FROM sync_state WHERE user_id = ?', [uid]);
     const since: number = state?.['cursor'] ?? 0;
@@ -121,6 +128,8 @@ export class SyncService {
       }
       if (statements.length) await this.database.transaction(statements, true);
     }
+    // Photos come after the garments they belong to
+    if (key) cursor = Math.max(cursor, await this.pullPhotos(uid, key, since));
     if (cursor > since) {
       await this.database.transaction([{
         statement: 'INSERT OR REPLACE INTO sync_state (user_id, cursor) VALUES (?, ?)',
@@ -129,8 +138,62 @@ export class SyncService {
     }
   }
 
+  // Returns the server time of the last photo read
+  private async pullPhotos(uid: string, key: PhotoKey, since: number): Promise<number> {
+    // The first time everything is exchanged, whatever was already read
+    const docs = await this.remote.changed(uid, 'photos', key.ready ? since : 0);
+
+    for (const { id, data } of docs) {
+      // The first time nothing is removed from this device
+      if (!key.ready && !data['data']) continue;
+
+      const [garment] = await this.database.query<Row>(
+        `SELECT g.version = g.updated_at AS clean, p.garment_id AS photo
+         FROM garment g LEFT JOIN garment_photo p ON p.garment_id = g.id
+         WHERE g.id = ? AND g.user_id = ? AND g.deleted_at IS NULL`, [id, uid]);
+      // The first time a photo of this device wins, then a change not yet sent
+      if (!garment || (key.ready ? !garment['clean'] : garment['photo'])) continue;
+
+      const statements: Statement[] = [
+        { statement: 'DELETE FROM garment_photo WHERE garment_id = ?', values: [id] }];
+      if (data['data']) {
+        try {
+          const { photo, shades } = JSON.parse(await decrypt(key.key, data['data'] as string, id));
+          statements.push({
+            statement: 'INSERT INTO garment_photo (garment_id, data, shades) VALUES (?, ?, ?)',
+            values: [id, photo, shades],
+          });
+        } catch (error) {
+          console.error(error); // unreadable: keep what is here
+          continue;
+        }
+      }
+      await this.database.transaction(statements, true);
+    }
+
+    if (!key.ready) {
+      const local = await this.database.query<Row>(
+        `SELECT g.id FROM garment g JOIN garment_photo p ON p.garment_id = g.id
+         WHERE g.user_id = ? AND g.deleted_at IS NULL`, [uid]);
+      for (const { id } of local) await this.sendPhoto(uid, id, key);
+      await this.photoKeys.markReady(uid, key);
+    }
+    return Math.max(0, ...docs.map((doc) => doc.syncedAt));
+  }
+
+  // Encrypted on this device; without a key it only removes the online copy
+  private async sendPhoto(uid: string, id: string, key?: PhotoKey): Promise<void> {
+    const [row] = key
+      ? await this.database.query<Row>('SELECT data, shades FROM garment_photo WHERE garment_id = ?', [id])
+      : [];
+    const data = row
+      ? await encrypt(key!.key, JSON.stringify({ photo: row['data'], shades: row['shades'] }), id)
+      : null;
+    await this.remote.put(uid, 'photos', id, { data });
+  }
+
   // The statements that bring one document into the local database
-  private async apply(uid: string, table: keyof typeof COLUMNS, { id, data }: RemoteDoc)
+  private async apply(uid: string, table: Table, { id, data }: RemoteDoc)
     : Promise<Statement[]> {
     const [local] = await this.database.query<Row>(
       `SELECT user_id, updated_at, version FROM ${table} WHERE id = ?`, [id]);
@@ -163,8 +226,8 @@ export class SyncService {
     return [parent, ...await this.children(table, id, data)];
   }
 
-  // Colors, photo and garments are replaced as a whole
-  private async children(table: keyof typeof COLUMNS, id: string, data: Row): Promise<Statement[]> {
+  // Colors and garments are replaced as a whole; photos travel on their own
+  private async children(table: Table, id: string, data: Row): Promise<Statement[]> {
     const clear = (child: string, key: string) =>
       ({ statement: `DELETE FROM ${child} WHERE ${key} = ?`, values: [id] });
 
@@ -184,12 +247,7 @@ export class SyncService {
           values: [id, position, c['hex'], L, a, b, c['weight'], c['source']],
         };
       });
-      const photo = data['photo'] ? [{
-        statement: 'INSERT INTO garment_photo (garment_id, data, shades) VALUES (?, ?, ?)',
-        values: [id, data['photo'], data['shades'] ?? null],
-      }] : [];
-      return [clear('garment_color', 'garment_id'), clear('garment_photo', 'garment_id'),
-        ...colors, ...photo];
+      return [clear('garment_color', 'garment_id'), ...colors];
     }
     // Only the garments that exist here: the database requires it
     const known = new Set(
@@ -201,7 +259,7 @@ export class SyncService {
       }))];
   }
 
-  private async push(uid: string): Promise<void> {
+  private async push(uid: string, key?: PhotoKey): Promise<void> {
     for (const { table, name } of TABLES) {
       const rows = await this.database.query<Row>(
         `SELECT id, deleted_at, ${COLUMNS[table].join(', ')} FROM ${table}
@@ -211,6 +269,10 @@ export class SyncService {
           ? { deleted_at, updated_at: row['updated_at'] } // the content is not kept
           : { ...row, deleted_at: null, ...await this.content(table, id) };
         await this.remote.put(uid, name, id, data);
+        // A deleted garment loses its online photo even if this device does not sync them
+        if (table === 'garment' && (key || deleted_at)) {
+          await this.sendPhoto(uid, id, deleted_at ? undefined : key);
+        }
         // If it changed in the meantime, updated_at differs and it is sent again
         await this.database.transaction([{
           statement: `UPDATE ${table} SET version = ? WHERE id = ?`,
@@ -220,7 +282,7 @@ export class SyncService {
     }
   }
 
-  private async content(table: keyof typeof COLUMNS, id: string): Promise<Row> {
+  private async content(table: Table, id: string): Promise<Row> {
     if (table === 'palette') {
       return { colors: await this.database.query<Row>(
         'SELECT hex, proportion FROM palette_color WHERE palette_id = ? ORDER BY position', [id]) };
@@ -228,9 +290,7 @@ export class SyncService {
     if (table === 'garment') {
       const colors = await this.database.query<Row>(
         'SELECT hex, weight, source FROM garment_color WHERE garment_id = ? ORDER BY position', [id]);
-      const [photo] = await this.database.query<Row>(
-        'SELECT data, shades FROM garment_photo WHERE garment_id = ?', [id]);
-      return { colors, photo: photo?.['data'] ?? null, shades: photo?.['shades'] ?? null };
+      return { colors };
     }
     const links = await this.database.query<Row>(
       'SELECT garment_id FROM outfit_garment WHERE outfit_id = ? ORDER BY position', [id]);

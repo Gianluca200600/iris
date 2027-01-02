@@ -1,7 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth-service';
 
-export type Collection = 'palettes' | 'garments' | 'outfits';
+export type Collection = 'palettes' | 'garments' | 'outfits' | 'photos';
+
+// What is needed to check the photo password. It does not allow to find it
+export interface KeyInfo {
+  salt: string;
+  check: string;
+}
 
 export interface RemoteDoc {
   id: string;
@@ -35,10 +41,31 @@ export class RemoteStorageService {
 
   async removeAll(uid: string): Promise<void> {
     const { sdk, db } = await this.firestore();
-    for (const name of ['outfits', 'garments', 'palettes']) {
-      const result = await this.limit(sdk.getDocs(sdk.collection(db, 'users', uid, name)));
-      for (const doc of result.docs) await this.limit(sdk.deleteDoc(doc.ref));
-    }
+    for (const name of ['outfits', 'garments', 'palettes']) await this.clear(uid, name);
+    await this.removePhotos(uid);
+  }
+
+  async removePhotos(uid: string): Promise<void> {
+    await this.clear(uid, 'photos');
+    const { sdk, db } = await this.firestore();
+    await this.limit(sdk.deleteDoc(sdk.doc(db, 'users', uid, 'private', 'photos')));
+  }
+
+  async getKeyInfo(uid: string): Promise<KeyInfo | undefined> {
+    const { sdk, db } = await this.firestore();
+    const doc = await this.limit(sdk.getDoc(sdk.doc(db, 'users', uid, 'private', 'photos')));
+    return doc.data() as KeyInfo | undefined;
+  }
+
+  async setKeyInfo(uid: string, info: KeyInfo): Promise<void> {
+    const { sdk, db } = await this.firestore();
+    await this.limit(sdk.setDoc(sdk.doc(db, 'users', uid, 'private', 'photos'), info));
+  }
+
+  private async clear(uid: string, name: string): Promise<void> {
+    const { sdk, db } = await this.firestore();
+    const result = await this.limit(sdk.getDocs(sdk.collection(db, 'users', uid, name)));
+    for (const doc of result.docs) await this.limit(sdk.deleteDoc(doc.ref));
   }
 
   // The "lite" SDK is small and has no cache of its own: the local database is SQLite

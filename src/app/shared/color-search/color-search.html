@@ -20,9 +20,9 @@
         @case ('rgb') {
           <app-icon class="text-primary" name="rgb" />
           @for (channel of channels; track channel.label; let i = $index) {
-            <input inputmode="numeric" autocomplete="off" maxlength="3" enterkeyhint="search"
+            <input inputmode="numeric" autocomplete="off" maxlength="4" enterkeyhint="search" data-channel
                    [attr.aria-label]="channel.label" [placeholder]="channel.example" [value]="rgb()[i]"
-                   (input)="setChannel(i, $any($event.target).value)"
+                   (input)="typeChannel(i, $event)" (focus)="$any($event.target).select()"
                    class="h-11 w-full min-w-0 flex-1 border-b border-line bg-transparent text-center font-mono outline-none focus:border-primary" />
           }
         }
