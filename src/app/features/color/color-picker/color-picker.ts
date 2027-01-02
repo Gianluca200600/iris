@@ -35,6 +35,10 @@ export class ColorPicker {
     angle: i * 5, long: i % 6 === 0,
   }));
 
+  select(hex: string) {
+    this.color.select(hex);
+  }
+
   closeSearch() {
     // 1 means the app opened directly on the search
     if ((history.state?.navigationId ?? 1) > 1) this.location.back();

@@ -1,27 +1,36 @@
-<div class="rounded-2xl border border-line bg-raised p-3">
-  <div class="flex items-center gap-3">
-    <div class="size-12 shrink-0 rounded-xl" [style.background]="hex()"></div>
-    <div class="min-w-0 flex-1">
-      @if (label()) {
-        <p class="text-xs text-muted">{{ label() }}</p>
-      }
-      @if (showNames() && exact(); as color) {
-        <p class="font-bold leading-tight">{{ color.name }}</p>
-      }
+<div class="flex items-center gap-3 rounded-3xl border border-line bg-raised p-3">
+  <div class="size-14 shrink-0 rounded-2xl" [style.background]="hex()"></div>
+  <div class="min-w-0 flex-1">
+    <p class="text-xs text-muted">{{ label() }}</p>
+    @if (showNames() && exact(); as color) {
+      <p class="font-bold leading-tight">{{ color.name }}</p>
+    }
+  </div>
+  <app-hex-code class="shrink-0 rounded-xl border border-control [&>button]:text-center" [hex]="hex()" />
+</div>
+
+@if (suggestion(); as s) {
+  <!-- The two colors meet along the line, under the middle of the swatches -->
+  <div class="flex h-12 items-center pl-[2.4rem]">
+    <div class="flex h-full w-1 flex-col" aria-hidden="true">
+      <div class="flex-1" [style.background]="hex()"></div>
+      <div class="flex-1" [style.background]="s.hex"></div>
     </div>
-    <app-hex-code class="shrink-0 rounded-xl [&>button]:text-center" [class]="codeClass()" [hex]="hex()" />
+    <div class="h-0.5 w-4 bg-line" aria-hidden="true"></div>
+    <p class="rounded-full bg-ink px-3 py-1 text-xs text-surface">ΔE00 {{ s.distance.toFixed(1) }}</p>
   </div>
 
-  @if (suggestion(); as s) {
-    <div class="mt-2 flex items-center gap-2 border-t border-line pt-2">
-      <span class="size-6 shrink-0 rounded-lg border border-line" [style.background]="s.hex"></span>
-      <p class="min-w-0 flex-1 text-xs text-muted">
-        Closest Wada color
+  <div class="flex items-center gap-3 rounded-3xl border border-line bg-raised p-3">
+    <button type="button" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+            [attr.aria-label]="'Select ' + (showNames() ? s.name : s.hex)" (click)="picked.emit(s.hex)">
+      <span class="size-14 shrink-0 rounded-2xl" [style.background]="s.hex"></span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-xs text-muted">Closest Wada color</span>
         @if (showNames()) {
-          <span class="block text-sm font-semibold text-ink">{{ s.name }}</span>
+          <span class="block font-bold leading-tight">{{ s.name }}</span>
         }
-      </p>
-      <app-hex-code class="shrink-0 [&>button]:text-center" [hex]="s.hex" />
-    </div>
-  }
-</div>
+      </span>
+    </button>
+    <app-hex-code class="shrink-0 rounded-xl border border-control [&>button]:text-center" [hex]="s.hex" />
+  </div>
+}

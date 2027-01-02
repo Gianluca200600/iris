@@ -21,7 +21,7 @@
              [value]="value()" (input)="value.set(+$any($event.target).value)" />
     </label>
 
-    <app-color-card [hex]="hex()" />
+    <app-color-card [hex]="hex()" (picked)="select($event)" />
 
     <a class="rounded-xl bg-primary p-4 text-center font-semibold text-on-primary"
        [routerLink]="['/color', hex().slice(1)]">See combinations</a>

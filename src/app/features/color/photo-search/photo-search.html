@@ -34,7 +34,7 @@
           }
         </div>
 
-        <app-color-card label="Selected color" codeClass="bg-surface" [hex]="selected()" />
+        <app-color-card label="Selected color" [hex]="selected()" (picked)="select($event)" />
 
         <a class="flex h-14 items-center justify-center gap-2 rounded-2xl bg-ink font-semibold text-surface"
            [routerLink]="['/match', selected().slice(1)]"><app-icon name="hanger" /> Match my wardrobe</a>
