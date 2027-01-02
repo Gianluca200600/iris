@@ -1,11 +1,12 @@
-@if (tag(); as tag) {
+@if (brand()) {
   <!-- Brand style: the title is part of the page -->
-  <header class="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+  <header class="flex items-center gap-2 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
     <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-raised"
             aria-label="Back" (click)="goBack()"><app-icon name="back" /></button>
-    <img src="logo.svg" alt="" class="size-11 shrink-0" />
+    <!-- On the narrowest screens the buttons need the room of the logo -->
+    <img src="logo.svg" alt="" class="size-11 shrink-0 max-[359px]:hidden" />
     <span class="text-2xl font-bold">Iris</span>
-    <span class="ml-auto min-w-0 truncate text-xs font-bold uppercase tracking-wider text-primary">{{ tag }}</span>
+    <div class="ml-auto flex gap-1"><ng-content /></div>
   </header>
 } @else {
   <header class="flex items-center gap-2 border-b border-line bg-raised px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">

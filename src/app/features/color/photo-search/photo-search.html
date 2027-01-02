@@ -1,4 +1,15 @@
-<app-page-header tag="Search · Photo" />
+<app-page-header [brand]="true">
+  @if (result()) {
+    <button type="button" class="flex size-11 items-center justify-center rounded-full border border-line bg-raised"
+            aria-label="Eyedropper" title="Eyedropper" (click)="picking.set(true)"><app-icon name="eyedropper" /></button>
+    <a class="flex size-11 items-center justify-center rounded-full border border-line bg-raised"
+       aria-label="Save palette" title="Save palette" routerLink="/palettes/new" [queryParams]="paletteQuery()">
+      <app-icon name="save" />
+    </a>
+    <button type="button" class="flex size-11 items-center justify-center rounded-full border border-line bg-raised"
+            aria-label="New photo" title="New photo" (click)="clear()"><app-icon name="new-photo" /></button>
+  }
+</app-page-header>
 
 <div class="page-scroll">
 <main class="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-5 pt-2 landscape:max-w-4xl">
@@ -24,7 +35,7 @@
       <img [src]="r.photo" alt="Chosen photo" class="mx-auto aspect-square w-full max-w-[45dvh] rounded-3xl object-contain landscape:max-w-[60dvh]" />
 
       <div class="flex min-w-0 flex-col gap-3">
-        <h2 class="font-bold">Colors in the photo</h2>
+        <h2 class="font-bold">Main colors in the photo</h2>
         <div class="flex gap-2">
           @for (c of r.colors; track $index) {
             <button type="button" class="h-14 flex-1 rounded-2xl" [style.background]="c.hex"
@@ -41,12 +52,6 @@
         <a class="flex h-12 items-center justify-center rounded-2xl bg-primary font-semibold text-on-primary"
            [routerLink]="['/color', selected().slice(1)]">See combinations</a>
 
-        <div class="grid grid-cols-3 gap-2 text-sm font-semibold">
-          <button type="button" class="min-h-11 rounded-xl border border-control" (click)="picking.set(true)">Eyedropper</button>
-          <a class="flex min-h-11 items-center justify-center rounded-xl border border-control text-center"
-             routerLink="/palettes/new" [queryParams]="paletteQuery()">Save palette</a>
-          <button type="button" class="min-h-11 rounded-xl border border-control" (click)="clear()">New photo</button>
-        </div>
       </div>
     } @else {
       <div class="mx-auto flex aspect-square w-full max-w-[45dvh] flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-control text-muted landscape:max-w-[55dvh]">

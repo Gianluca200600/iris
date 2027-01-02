@@ -14,7 +14,7 @@ export class PageHeader {
   private location = inject(Location);
 
   readonly heading = input('');
-  readonly tag = input(''); // short label; when set the header shows the brand
+  readonly brand = input(false); // logo and name, with the buttons of the page
   readonly back = input(true); // false on the home page
 
   // The previous page, like the Android back button
